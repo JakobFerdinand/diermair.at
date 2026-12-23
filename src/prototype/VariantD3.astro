@@ -1,0 +1,124 @@
+---
+// PROTOTYPE D3 "Baumriss": feine Zeichnung eines Baums, an der man hinunterklettert.
+import { Image } from 'astro:assets';
+import Logo from '../images/Logo.svg';
+import Portrait from '../images/paul.jpeg';
+import UeberMich from '../data/ueber-mich.md';
+import { photo, full, galerie } from './photos';
+import { kontakt } from './kontakt';
+import { etagen, stufen } from './etagen';
+
+// Stamm von y=0 bis y=1000, Äste werden nach unten breiter.
+const aeste = Array.from({ length: 34 }, (_, i) => {
+  const y = 30 + i * 22;
+  const w = 12 + i * 2.5 + (i % 3) * 7;
+  return `M100 ${y} q ${-w * 0.45} ${10} ${-w} ${34} M100 ${y + 7} q ${w * 0.45} ${10} ${w} ${34}`;
+}).join(' ');
+const wurzeln = 'M100 930 C 96 975 60 975 24 1000 M100 930 C 104 975 140 975 176 1000 M100 945 C 98 975 85 985 76 1000 M100 945 C 102 975 115 985 124 1000';
+const fotos = await Promise.all(
+  galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
+);
+---
+<div class="d3" data-hoehe>
+  <aside>
+    <output>30 m</output>
+    <div class="tree">
+      <svg viewBox="0 0 200 1000" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M100 0 V960" />
+        <path d={aeste} />
+        <path d={wurzeln} />
+      </svg>
+      <input type="range" min="0" max="1000" value="0" aria-label="Höhe wählen" />
+      <i aria-hidden="true"></i>
+      {stufen.map((s) => <button type="button" data-jump={s.key}>{s.ort}</button>)}
+    </div>
+  </aside>
+
+  <main>
+    <section data-stufe-name="wipfel" class="start">
+      <span class="mark" style={`--logo: url('${Logo.src}')`} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
+      <h1>Ein Baum.<br />Jede Höhe.</h1>
+      <p>Forstbewirtschaftung aus Höhnhart. Klettern Sie hinunter: scrollen oder am Baum ziehen.</p>
+      <a class="btn" href={kontakt.tel}>{kontakt.telefon}</a>
+    </section>
+
+    {etagen.map((e) => (
+      <section data-stufe-name={e.key}>
+        <figure>
+          <Image src={e.bild} alt="" width={900} height={1000} fit="cover" loading="lazy" />
+          <figcaption>
+            <span>{e.ort}</span>
+            <h2>{e.title}</h2>
+            <p>{e.teaser}</p>
+            <a href={`/leistungen/${e.id}`}>Mehr erfahren →</a>
+          </figcaption>
+        </figure>
+      </section>
+    ))}
+
+    <section data-stufe-name="wurzeln" class="wurzeln">
+      <div class="about">
+        <Image src={Portrait} alt="Paul Diermair" width={400} height={400} fit="cover" position="top" loading="lazy" />
+        <h2>Paul Diermair</h2>
+        <p>Forstwart &amp; Forstwirtschaftsmeister</p>
+      </div>
+      <div class="text"><UeberMich /></div>
+      <div class="fotos">
+        {fotos.map((f) => (
+          <button type="button" data-full={f.full} aria-label={f.alt}>
+            <Image src={f.image} alt="" width={240} height={240} fit="cover" loading="lazy" />
+          </button>
+        ))}
+      </div>
+      <a class="btn" href={kontakt.tel}>{kontakt.telefon}</a>
+      <p><a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a><br />{kontakt.adresse}</p>
+      <small><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></small>
+    </section>
+  </main>
+</div>
+
+<style>
+  :global(html[data-variant='D3'] body) { background: #ebe8e2; color: #1c1b19; }
+  .d3 { --p: 0; --side: min(34vw, 26rem); font-family: Inter, system-ui, sans-serif; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  h1, h2 { font-family: 'Iowan Old Style', Palatino, Georgia, serif; font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 1rem; overflow-wrap: anywhere; }
+  h1 { font-size: clamp(2.6rem, 6vw, 5.5rem); }
+  h2 { font-size: clamp(1.8rem, 3.5vw, 3rem); }
+  aside { position: fixed; inset: 0 auto 0 0; width: var(--side); display: flex; flex-direction: column; padding: 1.25rem 0 4.5rem; }
+  output { align-self: center; font: 400 1.5rem 'Iowan Old Style', Palatino, Georgia, serif; font-variant-numeric: tabular-nums; margin-bottom: 0.75rem; white-space: nowrap; }
+  .tree { position: relative; flex: 1; min-height: 0; }
+  svg { width: 100%; height: 100%; fill: none; stroke: #55524b; stroke-width: 1.1; }
+  path { vector-effect: non-scaling-stroke; }
+  input { position: absolute; left: calc(50% - 1.5rem); top: 0; width: 3rem; height: 100%; margin: 0; writing-mode: vertical-lr; opacity: 0; cursor: ns-resize; z-index: 2; touch-action: none; }
+  i { position: absolute; left: 50%; top: calc(var(--p) * 100%); width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #d9480f; border: 4px solid #ebe8e2; box-shadow: 0 0 0 1.5px #d9480f; transform: translate(-50%, -50%); }
+  input:focus-visible + i { box-shadow: 0 0 0 5px #d9480f; }
+  aside button { position: absolute; z-index: 3; left: 0.75rem; top: clamp(0.75rem, calc(var(--at, 0) * 100%), calc(100% - 0.75rem)); transform: translateY(-50%); border: 0; border-bottom: 1px solid #a9a59b; background: #ebe8e2; padding: 0.15rem 0.25rem; min-width: 6rem; text-align: left; font: 0.85rem Inter, system-ui, sans-serif; color: #6d6a62; cursor: pointer; }
+  aside button[aria-current] { color: #1c1b19; border-color: #d9480f; border-bottom-width: 2px; font-weight: 700; }
+  main { margin-left: var(--side); padding-right: clamp(1rem, 4vw, 4rem); max-width: 54rem; }
+  section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0; }
+  .mark { display: block; width: 150px; aspect-ratio: 1; margin-bottom: 2rem; background: #14532d; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+  .start p { font-size: 1.15rem; max-width: 36ch; margin: 0 0 2rem; }
+  .btn { align-self: flex-start; border: 1.5px solid #1c1b19; border-radius: 99px; padding: 0.7rem 1.5rem; font-weight: 600; }
+  .btn:hover { background: #1c1b19; color: #ebe8e2; }
+  figure { margin: 0; background: #fff; border-radius: 0.25rem; padding: 0.75rem; box-shadow: 0 20px 50px rgb(40 35 20 / 0.12); }
+  figure > :global(img) { width: 100%; height: 56vh; object-fit: cover; }
+  figcaption { padding: 1.25rem 0.75rem 0.5rem; }
+  figcaption span { font-size: 0.85rem; font-weight: 700; color: #d9480f; }
+  figcaption p { margin: 0 0 0.75rem; color: #55524b; }
+  .wurzeln { overflow-wrap: anywhere; padding-bottom: 6rem; }
+  .about > :global(img) { width: 9rem; height: 9rem; border-radius: 50%; object-fit: cover; object-position: top; margin-bottom: 1rem; }
+  .about p { margin-top: -0.5rem; }
+  .fotos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; margin: 1.5rem 0 2rem; }
+  .fotos button { padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .fotos :global(img) { width: 100%; height: auto; }
+  @media (max-width: 800px) {
+    .d3 { --side: 4rem; }
+    output { font-size: 1rem; }
+    aside button { display: none; }
+    main { padding-right: 0.75rem; }
+    .mark { width: 120px; }
+    figure > :global(img) { height: 46vh; }
+    .fotos { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-// PROTOTYPE: sieben Redesigns der Startseite, umschaltbar über ?variant=A|B|D|E|F|G|H|current.
+// PROTOTYPE: neun Redesigns der Startseite, umschaltbar über ?variant=A|B|D1|D2|D3|E|F|G|H|current.
 // Auf diermair.at bleibt immer das aktuelle Design sichtbar. Details: src/prototype/README.md
 import Layout from "../layouts/Layout.astro";
 import Hero from '../components/Hero.astro';
@@ -9,7 +9,9 @@ import UeberMich from '../components/UeberMich.astro';
 import Contact from '../components/Contact.astro';
 import VariantA from '../prototype/VariantA.astro';
 import VariantB from '../prototype/VariantB.astro';
-import VariantD from '../prototype/VariantD.astro';
+import VariantD1 from '../prototype/VariantD1.astro';
+import VariantD2 from '../prototype/VariantD2.astro';
+import VariantD3 from '../prototype/VariantD3.astro';
 import VariantE from '../prototype/VariantE.astro';
 import VariantF from '../prototype/VariantF.astro';
 import VariantG from '../prototype/VariantG.astro';
@@ -25,7 +27,7 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
       if (['diermair.at', 'www.diermair.at'].includes(location.hostname)) return;
       const wanted = new URLSearchParams(location.search).get('variant');
       root.dataset.prototype = 'on';
-      root.dataset.variant = ['A', 'B', 'D', 'E', 'F', 'G', 'H', 'current'].includes(wanted) ? wanted : 'A';
+      root.dataset.variant = ['A', 'B', 'D1', 'D2', 'D3', 'E', 'F', 'G', 'H', 'current'].includes(wanted) ? wanted : 'A';
     })();
   </script>
 
@@ -38,12 +40,17 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
   </div>
   <div data-proto="A"><VariantA /></div>
   <div data-proto="B"><VariantB /></div>
-  <div data-proto="D"><VariantD /></div>
+  <div data-proto="D1"><VariantD1 /></div>
+  <div data-proto="D2"><VariantD2 /></div>
+  <div data-proto="D3"><VariantD3 /></div>
   <div data-proto="E"><VariantE /></div>
   <div data-proto="F"><VariantF /></div>
   <div data-proto="G"><VariantG /></div>
   <div data-proto="H"><VariantH /></div>
   <Lightbox />
+  <script>
+    import '../prototype/hoehe';
+  </script>
   <PrototypeSwitcher />
 </Layout>
 
@@ -58,7 +65,9 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
 
   :global(html[data-variant='A'] body [data-proto='A'][data-proto]),
   :global(html[data-variant='B'] body [data-proto='B'][data-proto]),
-  :global(html[data-variant='D'] body [data-proto='D'][data-proto]),
+  :global(html[data-variant='D1'] body [data-proto='D1'][data-proto]),
+  :global(html[data-variant='D2'] body [data-proto='D2'][data-proto]),
+  :global(html[data-variant='D3'] body [data-proto='D3'][data-proto]),
   :global(html[data-variant='E'] body [data-proto='E'][data-proto]),
   :global(html[data-variant='F'] body [data-proto='F'][data-proto]),
   :global(html[data-variant='G'] body [data-proto='G'][data-proto]),
