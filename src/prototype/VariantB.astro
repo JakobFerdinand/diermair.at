@@ -1,0 +1,126 @@
+---
+// PROTOTYPE B "Werkbuch": feste Seitenleiste mit Kontakt, typografische Liste statt Karten.
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Logo from '../images/Logo.svg';
+import Portrait from '../images/paul.jpeg';
+import UeberMich from '../data/ueber-mich.md';
+import { photo, full, galerie } from './photos';
+import { kontakt } from './kontakt';
+
+const leistungen = await Promise.all(
+  (await getCollection('leistungen'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (l) => ({ ...l.data, Content: (await render(l)).Content })),
+);
+const fotos = await Promise.all(
+  galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
+);
+---
+<div class="b">
+  <aside>
+    <span class="mark" style={`--logo: url('${Logo.src}')`} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
+    <nav>
+      <a href="#b-leistungen">Leistungen</a>
+      <a href="#b-ueber">Über mich</a>
+      <a href="#b-fotos">Fotos</a>
+    </nav>
+    <address id="b-kontakt">
+      <a class="phone" href={kontakt.tel}>{kontakt.telefon}</a>
+      <a href={`mailto:${kontakt.mail}`}>E-Mail schreiben</a>
+      <span>{kontakt.adresse}</span>
+      <small><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutz</a></small>
+    </address>
+  </aside>
+
+  <div class="content">
+    <section class="intro">
+      <h1>Forstarbeit, sauber geplant und sorgfältig ausgeführt.</h1>
+      <figure>
+        <Image src={photo('IMG_1111')} alt="Lichtdurchfluteter Nadelwald" width={1000} widths={[600, 1000, 1600]} sizes="(max-width: 900px) 100vw, 70vw" loading="lazy" />
+      </figure>
+    </section>
+
+    <section id="b-leistungen">
+      <h2>Leistungen</h2>
+      {leistungen.map((l, i) => (
+        <details name="b-leistung" open={i === 0}>
+          <summary>
+            <span class="nr">0{i + 1}</span>
+            <span><strong>{l.title}</strong><em>{l.teaser}</em></span>
+          </summary>
+          <div class="text"><l.Content /></div>
+        </details>
+      ))}
+    </section>
+
+    <section id="b-ueber">
+      <h2>Über mich</h2>
+      <div class="about">
+        <figure>
+          <Image src={Portrait} alt="Paul Diermair" width={480} loading="lazy" />
+          <figcaption><strong>Paul Diermair</strong><br />Forstwart &amp; Forstwirtschaftsmeister</figcaption>
+        </figure>
+        <div><UeberMich /></div>
+      </div>
+    </section>
+
+    <section id="b-fotos">
+      <h2>Fotos</h2>
+      <div class="grid">
+        {fotos.map((f) => (
+          <button type="button" data-full={f.full} aria-label={f.alt}>
+            <Image src={f.image} alt="" width={500} loading="lazy" />
+          </button>
+        ))}
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  :global(html[data-variant='B'] body) { background: #f7f5f0; color: #1d1d1b; }
+  .b { display: grid; grid-template-columns: 18rem minmax(0, 1fr); font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.65; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2rem; padding: 1.5rem 2rem 2rem; border-right: 1px solid #d9d4c7; }
+  .mark { display: block; flex-shrink: 0; width: 100%; max-width: 13rem; aspect-ratio: 1; background: #14532d; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+  nav { display: grid; gap: 0.35rem; }
+  nav a { text-decoration: none; font-size: 1.1rem; }
+  nav a:hover, address a:hover { text-decoration: underline; }
+  address { margin-top: auto; display: grid; gap: 0.5rem; font-style: normal; font-size: 0.95rem; }
+  .phone { font-size: 1.35rem; font-weight: 700; color: #14532d; white-space: nowrap; }
+  small { color: #6b675d; }
+  .content { padding: clamp(1.25rem, 5vw, 5rem); max-width: 68rem; }
+  section + section { margin-top: 6rem; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 400; }
+  h1 { font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 2.5rem; max-width: 18ch; text-wrap: balance; }
+  h2 { font-size: 2rem; border-bottom: 2px solid #1d1d1b; padding-bottom: 0.5rem; margin: 0 0 1.5rem; }
+  figure { margin: 0; }
+  .intro img { width: 100%; height: clamp(14rem, 45vh, 28rem); object-fit: cover; }
+  details { border-bottom: 1px solid #d9d4c7; }
+  summary { display: grid; grid-template-columns: 3.5rem 1fr 1.5rem; gap: 0.5rem; padding: 1.4rem 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.6rem; line-height: 1; }
+  details[open] summary::after { content: '−'; }
+  summary strong { display: block; font-size: 1.35rem; }
+  summary em { font-style: normal; color: #5c584f; }
+  .nr { font-family: ui-serif, Georgia, serif; color: #14532d; font-size: 1.1rem; }
+  .text { padding: 0 2rem 1.5rem 4rem; max-width: 66ch; }
+  .about { display: grid; grid-template-columns: 14rem 1fr; gap: 2.5rem; align-items: start; }
+  .about img { width: 100%; height: auto; }
+  figcaption { font-size: 0.9rem; margin-top: 0.75rem; }
+  .about :global(p:first-child) { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.4rem; }
+  .grid button { padding: 0; border: 0; background: none; cursor: zoom-in; aspect-ratio: 1; }
+  .grid img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) {
+    .b { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border: 0; border-bottom: 1px solid #d9d4c7; text-align: center; align-items: center; gap: 1.25rem; }
+    .mark { max-width: 10rem; }
+    nav { display: flex; gap: 1.5rem; }
+    .about { grid-template-columns: 1fr; }
+    .about figure { max-width: 14rem; }
+    .text { padding-left: 0; padding-right: 0; }
+  }
+</style>

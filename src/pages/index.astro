@@ -1,24 +1,79 @@
 ---
+// PROTOTYPE: drei Redesigns der Startseite, umschaltbar über ?variant=A|B|C|current.
+// Auf diermair.at bleibt immer das aktuelle Design sichtbar. Details: src/prototype/README.md
 import Layout from "../layouts/Layout.astro";
 import Hero from '../components/Hero.astro';
 import Gallery from '../components/Gallery.astro';
 import Leistungen from '../components/Leistungen.astro';
 import UeberMich from '../components/UeberMich.astro';
 import Contact from '../components/Contact.astro';
+import VariantA from '../prototype/VariantA.astro';
+import VariantB from '../prototype/VariantB.astro';
+import VariantC from '../prototype/VariantC.astro';
+import Lightbox from '../prototype/Lightbox.astro';
+import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
 ---
 
 <Layout title="Willkommen">
-  <div class="content-wrapper">
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      if (['diermair.at', 'www.diermair.at'].includes(location.hostname)) return;
+      const wanted = new URLSearchParams(location.search).get('variant');
+      root.dataset.prototype = 'on';
+      root.dataset.variant = ['A', 'B', 'C', 'current'].includes(wanted) ? wanted : 'A';
+    })();
+  </script>
+
+  <div class="content-wrapper" data-proto="current">
     <Hero />
     <Leistungen />
     <UeberMich />
     <Contact />
     <Gallery />
   </div>
+  <div data-proto="A"><VariantA /></div>
+  <div data-proto="B"><VariantB /></div>
+  <div data-proto="C"><VariantC /></div>
+  <Lightbox />
+  <PrototypeSwitcher />
 </Layout>
 
 <style>
   .content-wrapper > :global(*) + :global(*) {
     margin-top: 5rem;
+  }
+
+  [data-proto]:not([data-proto='current']) {
+    display: none;
+  }
+
+  :global(html[data-variant='A'] body [data-proto='A'][data-proto]),
+  :global(html[data-variant='B'] body [data-proto='B'][data-proto]),
+  :global(html[data-variant='C'] body [data-proto='C'][data-proto]) {
+    display: block;
+  }
+
+  /* Die Varianten bringen Kopf, Fuß und Seitenränder selbst mit. */
+  :global(html[data-variant]:not([data-variant='current']) [data-proto='current']),
+  :global(html[data-variant]:not([data-variant='current']) body > nav),
+  :global(html[data-variant]:not([data-variant='current']) body > footer) {
+    display: none;
+  }
+
+  :global(html[data-variant]:not([data-variant='current']) body) {
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+
+  :global(html[data-variant]:not([data-variant='current']) body > main) {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  :global(html) {
+    scroll-behavior: smooth;
   }
 </style>
