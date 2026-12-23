@@ -18,7 +18,9 @@
   const names: Record<string, string> = {
     A: 'A (Waldblick)',
     B: 'B (Werkbuch)',
-    C: 'C (Anliegen)',
+    D: 'D (Baumhöhe)',
+    E: 'E (Plakat)',
+    F: 'F (Rundgang)',
     current: 'Aktuelles Design',
   };
   const keys = Object.keys(names);
@@ -46,7 +48,7 @@
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       const target = event.target as HTMLElement;
-      if (target.closest('input, textarea, [contenteditable], dialog, .reel')) return;
+      if (target.closest('input, textarea, [contenteditable], dialog, .track')) return;
       if (document.querySelector('dialog[open]')) return;
       step(event.key === 'ArrowLeft' ? -1 : 1);
     });

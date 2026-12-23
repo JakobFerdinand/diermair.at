@@ -1,0 +1,121 @@
+---
+// PROTOTYPE D "Baumhöhe": von der Krone bis zu den Wurzeln scrollen, mit Höhenmesser.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Logo from '../images/Logo.svg';
+import Portrait from '../images/paul.jpeg';
+import UeberMich from '../data/ueber-mich.md';
+import { photo, full, galerie } from './photos';
+import { kontakt } from './kontakt';
+
+const collection = await getCollection('leistungen');
+const etagen = [
+  { id: 'spezialbaumfaellung', ort: 'In der Krone', bild: 'image00015' },
+  { id: 'holzernte', ort: 'Am Stamm', bild: 'image00023' },
+  { id: 'waldpflege', ort: 'Im Jungwuchs', bild: 'IMG_8989' },
+  { id: 'beratung', ort: 'Am Waldboden', bild: 'IMG_9679' },
+].map((e) => ({ ...e, ...collection.find((l) => l.id === e.id)!.data }));
+const fotos = await Promise.all(
+  galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
+);
+const logo = `--logo: url('${Logo.src}')`;
+---
+<div class="d">
+  <div class="meter" aria-hidden="true"><i></i><output>30 m</output></div>
+
+  <header>
+    <span class="mark" style={logo} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
+    <h1>Von der Krone<br />bis zur Wurzel.</h1>
+    <p>Forstarbeit aus Höhnhart. Einmal nach unten scrollen.</p>
+    <a class="btn" href={kontakt.tel}>{kontakt.telefon}</a>
+  </header>
+
+  <div class="trunk">
+    {etagen.map((e) => (
+      <section class={`etage ${e.id}`}>
+        <figure><Image src={photo(e.bild)} alt="" width={720} loading="lazy" /></figure>
+        <div>
+          <span class="ort">{e.ort}</span>
+          <h2>{e.title}</h2>
+          <p>{e.teaser}</p>
+          <a href={`/leistungen/${e.id}`}>Mehr erfahren →</a>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="boden" aria-label="Fotos">
+    {fotos.map((f) => (
+      <button type="button" data-full={f.full} aria-label={f.alt}>
+        <Image src={f.image} alt="" width={320} height={320} fit="cover" loading="lazy" />
+      </button>
+    ))}
+  </section>
+
+  <section class="wurzeln">
+    <span class="ort">Die Wurzeln</span>
+    <Image src={Portrait} alt="Paul Diermair" width={480} loading="lazy" />
+    <h2>Paul Diermair</h2>
+    <p>Forstwart &amp; Forstwirtschaftsmeister</p>
+    <div class="text"><UeberMich /></div>
+    <a class="btn" href={kontakt.tel}>{kontakt.telefon}</a>
+    <p><a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a><br />{kontakt.adresse}</p>
+    <p class="legal"><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></p>
+  </section>
+</div>
+
+<style>
+  :global(html[data-variant='D'] body) { background: #3b2a1e; }
+  .d { font-family: system-ui, sans-serif; line-height: 1.6; color: #14231a; overflow-wrap: anywhere; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  h1, h2 { line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+  .meter { position: fixed; z-index: 5; right: 0.75rem; top: 15vh; bottom: 15vh; width: 2px; background: rgb(255 255 255 / 0.7); box-shadow: 0 0 6px rgb(0 0 0 / 0.5); pointer-events: none; }
+  .meter i { position: absolute; left: -5px; top: var(--p, 0%); width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 2px solid #fff; transform: translateY(-50%); }
+  .meter output { position: absolute; right: 0.75rem; top: var(--p, 0%); transform: translateY(-50%); background: #fff; border-radius: 99px; padding: 0 0.6rem; font: 700 0.8rem ui-monospace, monospace; white-space: nowrap; }
+  header { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 1.25rem 5rem; background: linear-gradient(#9fd0f5, #e8f4fb); }
+  .mark { display: block; width: min(16rem, 60vw); aspect-ratio: 1; background: #14532d; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+  h1 { font-size: clamp(2.5rem, 8vw, 6rem); }
+  .btn { display: inline-block; background: #14532d; color: #fff; text-decoration: none; font-weight: 700; border-radius: 99px; padding: 0.75rem 1.5rem; }
+  .trunk { position: relative; background: linear-gradient(#e8f4fb, #cfe3c4 40%, #7fa06d 75%, #5d6b45); }
+  .trunk::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: clamp(14px, 2.5vw, 34px); transform: translateX(-50%); background: repeating-linear-gradient(90deg, #5a3d28 0 5px, #6e4c33 5px 9px, #4a3121 9px 12px); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+  .etage { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 10vw, 10rem); align-items: center; max-width: 76rem; margin: 0 auto; padding: 7rem 2.5rem; }
+  .etage:nth-child(even) figure { order: 2; }
+  .etage:nth-child(even) > div { text-align: right; }
+  figure { margin: 0; justify-self: center; width: min(100%, 26rem); }
+  figure img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 0.6rem solid #c99a6b; outline: 0.5rem solid #6e4c33; }
+  .etage > div { background: rgb(255 255 255 / 0.88); border-radius: 1.5rem; padding: 2rem; }
+  h2 { font-size: clamp(1.6rem, 3.5vw, 2.8rem); }
+  .ort { font: 700 0.8rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.15em; color: #c2410c; }
+  .boden { display: grid; grid-template-columns: repeat(6, 1fr); background: #3b2a1e; }
+  .boden button { padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .boden img { width: 100%; height: auto; }
+  .wurzeln { display: flex; flex-direction: column; align-items: center; text-align: center; background: #3b2a1e; color: #f5ead9; padding: 6rem 1.5rem 7rem; }
+  .wurzeln > :global(img) { width: 14rem; height: 14rem; object-fit: cover; border-radius: 50%; margin: 1.5rem 0; }
+  .wurzeln .ort { color: #f0a46c; }
+  .text { max-width: 60ch; margin-bottom: 2rem; text-align: left; }
+  .wurzeln .btn { background: #f5ead9; color: #3b2a1e; }
+  .legal { opacity: 0.7; font-size: 0.9rem; }
+  @media (max-width: 800px) {
+    .trunk::before { left: 1.25rem; }
+    .etage { grid-template-columns: 1fr; gap: 1.5rem; padding: 3.5rem 2rem 3.5rem 2.75rem; }
+    .etage:nth-child(even) figure { order: 0; }
+    .etage:nth-child(even) > div { text-align: left; }
+    figure { width: min(100%, 18rem); }
+    .etage > div { padding: 1.25rem; }
+    .boden { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+
+<script>
+  const meter = document.querySelector<HTMLElement>('.d .meter');
+  const value = meter?.querySelector('output');
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    meter?.style.setProperty('--p', `${progress * 100}%`);
+    if (value) value.textContent = `${Math.round(30 * (1 - progress))} m`;
+  };
+  addEventListener('scroll', update, { passive: true });
+  update();
+</script>

@@ -1,5 +1,5 @@
 ---
-// PROTOTYPE: drei Redesigns der Startseite, umschaltbar über ?variant=A|B|C|current.
+// PROTOTYPE: fünf Redesigns der Startseite, umschaltbar über ?variant=A|B|D|E|F|current.
 // Auf diermair.at bleibt immer das aktuelle Design sichtbar. Details: src/prototype/README.md
 import Layout from "../layouts/Layout.astro";
 import Hero from '../components/Hero.astro';
@@ -9,7 +9,9 @@ import UeberMich from '../components/UeberMich.astro';
 import Contact from '../components/Contact.astro';
 import VariantA from '../prototype/VariantA.astro';
 import VariantB from '../prototype/VariantB.astro';
-import VariantC from '../prototype/VariantC.astro';
+import VariantD from '../prototype/VariantD.astro';
+import VariantE from '../prototype/VariantE.astro';
+import VariantF from '../prototype/VariantF.astro';
 import Lightbox from '../prototype/Lightbox.astro';
 import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
 ---
@@ -21,7 +23,7 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
       if (['diermair.at', 'www.diermair.at'].includes(location.hostname)) return;
       const wanted = new URLSearchParams(location.search).get('variant');
       root.dataset.prototype = 'on';
-      root.dataset.variant = ['A', 'B', 'C', 'current'].includes(wanted) ? wanted : 'A';
+      root.dataset.variant = ['A', 'B', 'D', 'E', 'F', 'current'].includes(wanted) ? wanted : 'A';
     })();
   </script>
 
@@ -34,7 +36,9 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
   </div>
   <div data-proto="A"><VariantA /></div>
   <div data-proto="B"><VariantB /></div>
-  <div data-proto="C"><VariantC /></div>
+  <div data-proto="D"><VariantD /></div>
+  <div data-proto="E"><VariantE /></div>
+  <div data-proto="F"><VariantF /></div>
   <Lightbox />
   <PrototypeSwitcher />
 </Layout>
@@ -50,7 +54,9 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
 
   :global(html[data-variant='A'] body [data-proto='A'][data-proto]),
   :global(html[data-variant='B'] body [data-proto='B'][data-proto]),
-  :global(html[data-variant='C'] body [data-proto='C'][data-proto]) {
+  :global(html[data-variant='D'] body [data-proto='D'][data-proto]),
+  :global(html[data-variant='E'] body [data-proto='E'][data-proto]),
+  :global(html[data-variant='F'] body [data-proto='F'][data-proto]) {
     display: block;
   }
 
