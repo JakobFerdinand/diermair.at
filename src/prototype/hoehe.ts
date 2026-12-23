@@ -19,6 +19,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-hoehe]')) {
     range.setAttribute('aria-valuetext', meter);
     let active = sections[0]?.dataset.stufeName ?? '';
     for (const s of sections) if (top(s) <= scrollY + innerHeight / 2) active = s.dataset.stufeName!;
+    // Am Seitenende zählt immer die letzte Stufe, auch wenn ihr Abschnitt niedrig ist.
+    if (p > 0.999) active = sections.at(-1)?.dataset.stufeName ?? active;
     root.dataset.stufe = active;
     jumps.forEach((j) => j.toggleAttribute('aria-current', j.dataset.jump === active));
   };

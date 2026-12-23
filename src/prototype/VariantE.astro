@@ -7,6 +7,7 @@ import Portrait from '../images/paul.jpeg';
 import UeberMich from '../data/ueber-mich.md';
 import { photo, full, galerie } from './photos';
 import { kontakt } from './kontakt';
+import HoehenLeiste from './HoehenLeiste.astro';
 
 const leistungen = (await getCollection('leistungen')).sort((a, b) => a.data.order - b.data.order);
 const bilder: Record<string, string> = {
@@ -19,24 +20,19 @@ const fotos = await Promise.all(
   galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
 );
 ---
-<div class="e">
+<div class="e" data-hoehe>
+  <HoehenLeiste stil="e" stufen={[{ key: 'start', ort: 'Start' }, { key: 'leistungen', ort: 'Leistungen' }, { key: 'ueber', ort: 'Über mich' }, { key: 'fotos', ort: 'Fotos' }, { key: 'kontakt', ort: 'Kontakt' }]} />
   <header>
     <span class="mark" style={`--logo: url('${Logo.src}')`} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
     <a href={kontakt.tel}>{kontakt.telefon}</a>
   </header>
 
-  <section class="poster">
+  <section data-stufe-name="start" class="poster">
     <h1><span>Wald.</span> <span>Holz.</span> <span>Hand&shy;werk.</span></h1>
     <Image src={photo('image00026')} alt="Forstwirt mit Motorsäge auf einem gefällten Stamm" width={640} loading="lazy" />
   </section>
 
-  <div class="band" aria-hidden="true">
-    <div>
-      {[0, 1].map(() => <span>Forstwirtschaftsmeister ✳ ZÖFU-zertifiziert ✳ Höhnhart ✳ Holzernte ✳ Waldpflege ✳ Spezialbaumfällung ✳&nbsp;</span>)}
-    </div>
-  </div>
-
-  <section class="list" aria-label="Leistungen">
+  <section data-stufe-name="leistungen" class="list" aria-label="Leistungen">
     {leistungen.map((l) => (
       <a href={`/leistungen/${l.id}`}>
         <h2>{l.data.title}</h2>
@@ -47,7 +43,7 @@ const fotos = await Promise.all(
     ))}
   </section>
 
-  <section class="about">
+  <section data-stufe-name="ueber" class="about">
     <blockquote>„Der Wald begleitet mich seit meiner Kindheit.“</blockquote>
     <figure>
       <Image src={Portrait} alt="Paul Diermair" width={640} loading="lazy" />
@@ -56,7 +52,7 @@ const fotos = await Promise.all(
     <div><UeberMich /></div>
   </section>
 
-  <section class="collage" aria-label="Fotos">
+  <section data-stufe-name="fotos" class="collage" aria-label="Fotos">
     {fotos.map((f) => (
       <button type="button" data-full={f.full} aria-label={f.alt}>
         <Image src={f.image} alt="" width={480} loading="lazy" />
@@ -64,7 +60,7 @@ const fotos = await Promise.all(
     ))}
   </section>
 
-  <footer>
+  <footer data-stufe-name="kontakt">
     <h2>Rufen Sie an.</h2>
     <a class="huge" href={kontakt.tel}>{kontakt.telefon}</a>
     <p><a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a> · {kontakt.adresse}</p>
@@ -87,9 +83,6 @@ const fotos = await Promise.all(
   h1 span:nth-child(2) { color: #e8590c; }
   h1 span:nth-child(3) { color: transparent; -webkit-text-stroke: 2px #10301d; }
   .poster img { width: 100%; height: 36rem; object-fit: cover; border-radius: 20rem 20rem 0 0; }
-  .band { background: #e8590c; color: #10301d; overflow: hidden; white-space: nowrap; font-weight: 900; text-transform: uppercase; font-size: 1.3rem; padding: 0.8rem 0; transform: rotate(-1.5deg) scale(1.03); }
-  .band div { display: flex; width: max-content; animation: run 30s linear infinite; }
-  @keyframes run { to { transform: translateX(-50%); } }
   .list { padding: 4rem 0; }
   .list a { position: relative; display: block; text-decoration: none; border-bottom: 3px solid; padding: 2rem clamp(1rem, 4vw, 3rem); }
   .list h2 { font-size: clamp(1.9rem, 5vw, 4.75rem); text-transform: uppercase; hyphens: auto; overflow-wrap: anywhere; }
@@ -117,10 +110,11 @@ const fotos = await Promise.all(
   footer { background: #10301d; color: #f3efe4; padding: 5rem clamp(1rem, 4vw, 3rem) 7rem; overflow-wrap: anywhere; }
   footer h2 { font-size: clamp(3rem, 10vw, 9rem); text-transform: uppercase; color: #e8590c; }
   .huge { display: block; font-size: clamp(1.8rem, 7.5vw, 7rem); text-decoration: none; margin: 1rem 0 2rem; }
+  .e { padding-right: 4.5rem; }
   @media (max-width: 800px) {
+    .e { padding-right: 2.5rem; }
     .poster, .about { grid-template-columns: 1fr; }
     .poster img { height: 24rem; }
     .collage { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .band div { animation: none; } }
 </style>

@@ -7,6 +7,7 @@ import Portrait from '../images/paul.jpeg';
 import UeberMich from '../data/ueber-mich.md';
 import { photo, full, galerie } from './photos';
 import { kontakt } from './kontakt';
+import HoehenLeiste from './HoehenLeiste.astro';
 
 const leistungen = await Promise.all(
   (await getCollection('leistungen'))
@@ -17,7 +18,8 @@ const fotos = await Promise.all(
   galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
 );
 ---
-<div class="b">
+<div class="b" data-hoehe>
+  <HoehenLeiste stil="b" stufen={[{ key: 'start', ort: 'Start' }, { key: 'leistungen', ort: 'Leistungen' }, { key: 'ueber', ort: 'Über mich' }, { key: 'fotos', ort: 'Fotos' }]} />
   <aside>
     <span class="mark" style={`--logo: url('${Logo.src}')`} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
     <nav>
@@ -34,14 +36,14 @@ const fotos = await Promise.all(
   </aside>
 
   <div class="content">
-    <section class="intro">
+    <section data-stufe-name="start" class="intro">
       <h1>Forstarbeit, sauber geplant und sorgfältig ausgeführt.</h1>
       <figure>
         <Image src={photo('IMG_1111')} alt="Lichtdurchfluteter Nadelwald" width={1000} widths={[600, 1000, 1600]} sizes="(max-width: 900px) 100vw, 70vw" loading="lazy" />
       </figure>
     </section>
 
-    <section id="b-leistungen">
+    <section data-stufe-name="leistungen" id="b-leistungen">
       <h2>Leistungen</h2>
       {leistungen.map((l, i) => (
         <details name="b-leistung" open={i === 0}>
@@ -54,7 +56,7 @@ const fotos = await Promise.all(
       ))}
     </section>
 
-    <section id="b-ueber">
+    <section data-stufe-name="ueber" id="b-ueber">
       <h2>Über mich</h2>
       <div class="about">
         <figure>
@@ -65,7 +67,7 @@ const fotos = await Promise.all(
       </div>
     </section>
 
-    <section id="b-fotos">
+    <section data-stufe-name="fotos" id="b-fotos">
       <h2>Fotos</h2>
       <div class="grid">
         {fotos.map((f) => (
@@ -114,7 +116,9 @@ const fotos = await Promise.all(
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.4rem; }
   .grid button { padding: 0; border: 0; background: none; cursor: zoom-in; aspect-ratio: 1; }
   .grid img { width: 100%; height: 100%; object-fit: cover; }
+  .content { padding-right: 6rem; }
   @media (max-width: 900px) {
+    .content { padding-right: 2.75rem; }
     .b { grid-template-columns: 1fr; }
     aside { position: static; height: auto; border: 0; border-bottom: 1px solid #d9d4c7; text-align: center; align-items: center; gap: 1.25rem; }
     .mark { max-width: 10rem; }

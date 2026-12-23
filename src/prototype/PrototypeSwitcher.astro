@@ -22,9 +22,6 @@
     D2: 'D2 (Abstieg)',
     D3: 'D3 (Baumriss)',
     E: 'E (Plakat)',
-    F: 'F (Rundgang)',
-    G: 'G (Fokus)',
-    H: 'H (Satz)',
     current: 'Aktuelles Design',
   };
   const keys = Object.keys(names);
@@ -52,7 +49,7 @@
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       const target = event.target as HTMLElement;
-      if (target.closest('input, textarea, [contenteditable], dialog, .track, .row')) return;
+      if (target.closest('input, textarea, [contenteditable], dialog, .reel')) return;
       if (document.querySelector('dialog[open]')) return;
       step(event.key === 'ArrowLeft' ? -1 : 1);
     });

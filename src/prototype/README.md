@@ -2,7 +2,7 @@
 
 **Frage:** Wie soll die Startseite aussehen?
 
-Neun Varianten auf der bestehenden Route `/`, umschaltbar über `?variant=` oder die
+Sechs Varianten auf der bestehenden Route `/`, umschaltbar über `?variant=` oder die
 pinke Leiste unten (auch mit den Pfeiltasten). Start: `pnpm dev`.
 
 | Variante | Idee |
@@ -13,10 +13,10 @@ pinke Leiste unten (auch mit den Pfeiltasten). Start: `pnpm dev`.
 | `D2` Abstieg | Höhenschieber, bildschirmfüllende Fotos blenden über |
 | `D3` Baumriss | Höhenschieber an einer Baumzeichnung |
 | `E` Plakat | Riesige Schrift, Signalorange, Foto erscheint je Leistung |
-| `F` Rundgang | Seitwärts durch bildschirmfüllende Stationen |
-| `G` Fokus | Reduziert: Text links, mitwechselndes Foto rechts |
-| `H` Satz | Viel Weißraum, großer Satz mit Fotos in der Zeile |
 | `current` | Das aktuelle Design zum Vergleich |
+
+Alle Redesigns haben einen passenden Höhenregler statt der Scrollbar. F, G und H wurden
+verworfen.
 
 Auf `diermair.at` wird immer `current` ohne Leiste gezeigt.
 

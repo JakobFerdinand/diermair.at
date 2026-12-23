@@ -1,0 +1,71 @@
+---
+// PROTOTYPE: Höhenregler als Scrollbar für A, B und E. Logik in hoehe.ts.
+interface Props {
+  stil: 'a' | 'b' | 'e';
+  stufen: { key: string; ort: string }[];
+}
+const { stil, stufen } = Astro.props;
+---
+<div class:list={['leiste', stil]}>
+  <output>30 m</output>
+  <div class="bahn">
+    <input type="range" min="0" max="1000" value="0" aria-label="Seite scrollen" />
+    <b aria-hidden="true"></b>
+    <i aria-hidden="true"></i>
+    {stufen.map((s) => <button type="button" data-jump={s.key}><span>{s.ort}</span></button>)}
+  </div>
+</div>
+
+<style>
+  .leiste { position: fixed; z-index: 4; display: flex; flex-direction: column; align-items: center; }
+  output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bahn { position: relative; flex: 1; }
+  input { position: absolute; left: 50%; top: 0; width: 2.75rem; height: 100%; margin: 0; translate: -50% 0; writing-mode: vertical-lr; opacity: 0; cursor: ns-resize; z-index: 2; touch-action: none; }
+  b, i { position: absolute; left: 50%; pointer-events: none; }
+  b { top: 0; translate: -50% 0; height: calc(var(--p, 0) * 100%); }
+  i { top: calc(var(--p, 0) * 100%); translate: -50% -50%; }
+  button { position: absolute; z-index: 3; left: 50%; top: calc(var(--at, 0) * 100%); translate: -50% -50%; width: 12px; height: 12px; padding: 0; border: 0; cursor: pointer; }
+  span { position: absolute; right: 1.75rem; top: 50%; translate: 0 -50%; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+  .leiste:hover span, .leiste:focus-within span, button[aria-current] span { opacity: 1; }
+  input:focus-visible ~ i { outline: 3px solid currentColor; outline-offset: 3px; }
+  /* Die aktuelle Marke liegt unter dem Griff und darf das Ziehen nicht blockieren. */
+  .bahn button[aria-current] { pointer-events: none; }
+
+  /* A Waldblick: weiche, schwebende Kapsel in Waldgrün */
+  .a { right: 1rem; top: 7rem; bottom: 2rem; width: 3rem; padding: 0.8rem 0 1.25rem; border-radius: 99px; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(12px); box-shadow: 0 6px 28px rgb(15 46 28 / 0.2); color: #14532d; font: 700 0.8rem system-ui, sans-serif; }
+  .a output { margin-bottom: 0.9rem; }
+  .a .bahn { width: 4px; border-radius: 4px; background: #dfe7df; }
+  .a b { width: 4px; border-radius: 4px; background: #14532d; }
+  .a i { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; border: 4px solid #14532d; }
+  .a button { border-radius: 50%; background: #b7c8ba; width: 8px; height: 8px; }
+  .a span { background: #0f2e1c; color: #fff; border-radius: 99px; padding: 0.25rem 0.75rem; }
+
+  /* B Werkbuch: feine Linie mit Serifen, wie ein Lesezeichen am Buchrand */
+  .b { right: 1.25rem; top: 2rem; bottom: 2rem; width: 2.5rem; color: #14532d; font: 400 1rem ui-serif, Georgia, serif; }
+  .b output { margin-bottom: 1rem; }
+  .b .bahn { width: 1px; background: #c9c3b3; }
+  .b b { width: 3px; background: #14532d; }
+  .b i { width: 1.25rem; height: 1.6rem; background: #14532d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
+  .b button { width: 11px; height: 1px; background: #1d1d1b; box-shadow: 0 0 0 0 transparent; }
+  .b button::before { content: ''; position: absolute; inset: -8px; }
+  .b span { color: #1d1d1b; font-style: italic; background: #f7f5f0; padding: 0 0.35rem; }
+
+  /* E Plakat: kantiger Balken mit schwarzem Rahmen und Signalorange */
+  .e { right: 0.9rem; top: 7.5rem; bottom: 1.5rem; width: 2.75rem; background: #f3efe4; border: 3px solid #10301d; color: #10301d; font: 900 0.85rem 'Helvetica Neue', Arial, sans-serif; }
+  .e output { align-self: stretch; text-align: center; padding: 0.35rem 0; border-bottom: 3px solid #10301d; }
+  .e .bahn { align-self: stretch; margin-bottom: 0; }
+  .e b { width: 100%; background: #e8590c; }
+  .e i { width: 3.25rem; height: 0.5rem; background: #10301d; }
+  .e button { width: 100%; height: 3px; background: #10301d; }
+  .e button::before { content: ''; position: absolute; inset: -8px 0; }
+  .e span { right: 3.25rem; background: #10301d; color: #f3efe4; padding: 0.25rem 0.6rem; text-transform: uppercase; }
+
+  @media (max-width: 900px) {
+    .leiste { right: 0.35rem; }
+    .a { width: 2.25rem; top: 7.5rem; font-size: 0.65rem; }
+    .b { width: 1.75rem; font-size: 0.75rem; }
+    .e { width: 2rem; font-size: 0.6rem; }
+    .e i { width: 2.25rem; }
+    span { display: none; }
+  }
+</style>

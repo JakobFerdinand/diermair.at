@@ -7,6 +7,7 @@ import Portrait from '../images/paul.jpeg';
 import UeberMich from '../data/ueber-mich.md';
 import { photo, full, galerie } from './photos';
 import { kontakt } from './kontakt';
+import HoehenLeiste from './HoehenLeiste.astro';
 
 const leistungen = (await getCollection('leistungen')).sort((a, b) => a.data.order - b.data.order);
 const bilder: Record<string, string> = {
@@ -20,7 +21,8 @@ const fotos = await Promise.all(
 );
 const logoUrl = `--logo: url('${Logo.src}')`;
 ---
-<div class="a">
+<div class="a" data-hoehe>
+  <HoehenLeiste stil="a" stufen={[{ key: 'start', ort: 'Start' }, { key: 'leistungen', ort: 'Leistungen' }, { key: 'ueber', ort: 'Über mich' }, { key: 'fotos', ort: 'Fotos' }, { key: 'kontakt', ort: 'Kontakt' }]} />
   <header>
     <a href="#a-top" class="mark" style={logoUrl} aria-label="Diermair Waldbewirtschaftung"></a>
     <nav>
@@ -31,7 +33,7 @@ const logoUrl = `--logo: url('${Logo.src}')`;
     </nav>
   </header>
 
-  <section class="hero" id="a-top">
+  <section data-stufe-name="start" class="hero" id="a-top">
     <Image src={photo('IMG_2706')} alt="Waldarbeit am Hang unter blauem Himmel" width={1200} widths={[700, 1200, 2000]} sizes="100vw" loading="lazy" />
     <div>
       <h1>Arbeit im Wald,<br />mit Weitblick.</h1>
@@ -40,7 +42,7 @@ const logoUrl = `--logo: url('${Logo.src}')`;
     </div>
   </section>
 
-  <section id="a-leistungen" class="rows">
+  <section data-stufe-name="leistungen" id="a-leistungen" class="rows">
     {leistungen.map((l) => (
       <article>
         <Image src={photo(bilder[l.id] ?? 'IMG_1111')} alt="" width={900} widths={[500, 900, 1300]} sizes="(max-width: 800px) 100vw, 50vw" loading="lazy" />
@@ -53,7 +55,7 @@ const logoUrl = `--logo: url('${Logo.src}')`;
     ))}
   </section>
 
-  <section id="a-ueber" class="about">
+  <section data-stufe-name="ueber" id="a-ueber" class="about">
     <Image src={Portrait} alt="Paul Diermair" width={640} loading="lazy" />
     <div>
       <h2>Paul Diermair</h2>
@@ -62,7 +64,7 @@ const logoUrl = `--logo: url('${Logo.src}')`;
     </div>
   </section>
 
-  <section id="a-fotos" class="photos">
+  <section data-stufe-name="fotos" id="a-fotos" class="photos">
     <h2>Einblicke</h2>
     <div>
       {fotos.map((f) => (
@@ -73,7 +75,7 @@ const logoUrl = `--logo: url('${Logo.src}')`;
     </div>
   </section>
 
-  <footer id="a-kontakt">
+  <footer data-stufe-name="kontakt" id="a-kontakt">
     <span class="mark big" style={logoUrl} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
     <h2>Reden wir über Ihren Wald.</h2>
     <p><a href={kontakt.tel}>{kontakt.telefon}</a></p>
@@ -121,7 +123,11 @@ const logoUrl = `--logo: url('${Logo.src}')`;
   footer p { margin: 0.25rem 0; }
   .big { width: 180px; margin: 0 auto 2rem; background: #eef3ec; }
   .legal { margin-top: 3rem; opacity: 0.7; font-size: 0.9rem; }
+  .a { padding-right: 4.5rem; }
+  header { margin-right: -3.5rem; }
   @media (max-width: 800px) {
+    .a { padding-right: 2.75rem; }
+    header { margin-right: -2rem; }
     .rows article, .about { grid-template-columns: 1fr; }
     .rows article > :global(img) { height: 18rem; order: 0 !important; }
     nav a:not(.pill) { display: none; }
