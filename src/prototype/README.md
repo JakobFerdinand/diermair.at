@@ -2,7 +2,7 @@
 
 **Frage:** Wie soll die Startseite aussehen?
 
-Sechs Varianten auf der bestehenden Route `/`, umschaltbar über `?variant=` oder die
+Zehn Varianten auf der bestehenden Route `/`, umschaltbar über `?variant=` oder die
 pinke Leiste unten (auch mit den Pfeiltasten). Start: `pnpm dev`.
 
 | Variante | Idee |
@@ -11,6 +11,10 @@ pinke Leiste unten (auch mit den Pfeiltasten). Start: `pnpm dev`.
 | `B` Werkbuch | Seitenleiste mit ständig sichtbarem Kontakt, Leistungen als aufklappbare Liste |
 | `D1` Messlatte | Höhenschieber als Maßband, weiß und reduziert |
 | `D2` Abstieg | Höhenschieber, bildschirmfüllende Fotos blenden über |
+| `D2a` Baum | Idee von D2 mit eigenem Regler |
+| `D2b` Maßband | Idee von D2 mit eigenem Regler |
+| `D2c` Kletterseil | Idee von D2 mit eigenem Regler |
+| `D2d` Bildleiste | Idee von D2 mit eigenem Regler |
 | `D3` Baumriss | Höhenschieber an einer Baumzeichnung |
 | `E` Plakat | Riesige Schrift, Signalorange, Foto erscheint je Leistung |
 | `current` | Das aktuelle Design zum Vergleich |

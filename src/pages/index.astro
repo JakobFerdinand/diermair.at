@@ -1,5 +1,5 @@
 ---
-// PROTOTYPE: sechs Redesigns der Startseite, umschaltbar über ?variant=A|B|D1|D2|D3|E|current.
+// PROTOTYPE: zehn Redesigns der Startseite, umschaltbar über ?variant=A|B|D1|D2|D2a|D2b|D2c|D2d|D3|E|current.
 // Auf diermair.at bleibt immer das aktuelle Design sichtbar. Details: src/prototype/README.md
 import Layout from "../layouts/Layout.astro";
 import Hero from '../components/Hero.astro';
@@ -11,6 +11,7 @@ import VariantA from '../prototype/VariantA.astro';
 import VariantB from '../prototype/VariantB.astro';
 import VariantD1 from '../prototype/VariantD1.astro';
 import VariantD2 from '../prototype/VariantD2.astro';
+import Abstieg from '../prototype/Abstieg.astro';
 import VariantD3 from '../prototype/VariantD3.astro';
 import VariantE from '../prototype/VariantE.astro';
 import Lightbox from '../prototype/Lightbox.astro';
@@ -24,7 +25,7 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
       if (['diermair.at', 'www.diermair.at'].includes(location.hostname)) return;
       const wanted = new URLSearchParams(location.search).get('variant');
       root.dataset.prototype = 'on';
-      root.dataset.variant = ['A', 'B', 'D1', 'D2', 'D3', 'E', 'current'].includes(wanted) ? wanted : 'A';
+      root.dataset.variant = ['A', 'B', 'D1', 'D2', 'D2a', 'D2b', 'D2c', 'D2d', 'D3', 'E', 'current'].includes(wanted) ? wanted : 'A';
     })();
   </script>
 
@@ -39,6 +40,10 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
   <div data-proto="B"><VariantB /></div>
   <div data-proto="D1"><VariantD1 /></div>
   <div data-proto="D2"><VariantD2 /></div>
+  <div data-proto="D2a"><Abstieg stil="baum" /></div>
+  <div data-proto="D2b"><Abstieg stil="mass" /></div>
+  <div data-proto="D2c"><Abstieg stil="seil" /></div>
+  <div data-proto="D2d"><Abstieg stil="bilder" /></div>
   <div data-proto="D3"><VariantD3 /></div>
   <div data-proto="E"><VariantE /></div>
   <Lightbox />
@@ -61,6 +66,10 @@ import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
   :global(html[data-variant='B'] body [data-proto='B'][data-proto]),
   :global(html[data-variant='D1'] body [data-proto='D1'][data-proto]),
   :global(html[data-variant='D2'] body [data-proto='D2'][data-proto]),
+  :global(html[data-variant='D2a'] body [data-proto='D2a'][data-proto]),
+  :global(html[data-variant='D2b'] body [data-proto='D2b'][data-proto]),
+  :global(html[data-variant='D2c'] body [data-proto='D2c'][data-proto]),
+  :global(html[data-variant='D2d'] body [data-proto='D2d'][data-proto]),
   :global(html[data-variant='D3'] body [data-proto='D3'][data-proto]),
   :global(html[data-variant='E'] body [data-proto='E'][data-proto]) {
     display: block;
