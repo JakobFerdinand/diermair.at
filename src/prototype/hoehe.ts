@@ -17,15 +17,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-hoehe]')) {
     const meter = `${Math.round(30 * (1 - p))} m`;
     output.textContent = meter;
     range.setAttribute('aria-valuetext', meter);
-    // Normal wechselt die Stufe in der Bildschirmmitte. Mit data-spaet erst später, und zwar in
-    // beide Richtungen: abwärts bei 35 %, zurück bei 65 %. So flackert beim Hin und Her nichts.
-    const late = root.dataset.spaet !== undefined;
-    const down = scrollY + innerHeight * (late ? 0.35 : 0.5);
-    const back = scrollY + innerHeight * (late ? 0.65 : 0.5);
-    let i = Math.max(0, sections.findIndex((s) => s.dataset.stufeName === root.dataset.stufe));
-    while (i + 1 < sections.length && top(sections[i + 1]!) <= down) i++;
-    while (i > 0 && top(sections[i]!) > back) i--;
-    let active = sections[i]?.dataset.stufeName ?? '';
+    let active = sections[0]?.dataset.stufeName ?? '';
+    for (const s of sections) if (top(s) <= scrollY + innerHeight / 2) active = s.dataset.stufeName!;
     // Am Seitenende zählt immer die letzte Stufe, auch wenn ihr Abschnitt niedrig ist.
     if (p > 0.999) active = sections.at(-1)?.dataset.stufeName ?? active;
     root.dataset.stufe = active;

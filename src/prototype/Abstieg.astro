@@ -35,7 +35,7 @@ const fotos = await Promise.all(
   galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
 );
 ---
-<div class:list={['ab', stil]} data-spaet={stil === 'mass' ? '' : undefined} data-hoehe data-stufe="wipfel">
+<div class:list={['ab', stil]} data-hoehe data-stufe="wipfel">
   <div class="stage" aria-hidden="true">
     {buehne.map((b) => (
       <div data-bild={b.key}><Image src={b.bild} alt="" width={1400} widths={[800, 1400, 2000]} sizes="100vw" loading="lazy" /></div>
@@ -123,22 +123,42 @@ const fotos = await Promise.all(
   if (root) {
     const meta = document.createElement('meta');
     meta.name = 'theme-color';
+    // Eine feste Farbe für alle Fotos, damit oben nie etwas umspringt.
     const apply = () => {
-      const active = document.documentElement.dataset.variant === 'D2b';
-      const tint = root.dataset.stufe
-        ? getComputedStyle(root).getPropertyValue(`--farbe-${root.dataset.stufe}`).trim()
+      const tint = document.documentElement.dataset.variant === 'D2b'
+        ? getComputedStyle(root).getPropertyValue('--tint').trim()
         : '';
-      if (active && tint) {
+      if (tint) {
         meta.content = tint;
-        if (!meta.isConnected) document.head.append(meta);
-        document.documentElement.style.background = tint;
-        document.body.style.background = tint;
-      } else if (meta.isConnected) {
+        document.head.append(meta);
+      } else {
         meta.remove();
-        document.documentElement.style.background = '';
-        document.body.style.background = '';
       }
+      document.documentElement.style.background = tint;
+      document.body.style.background = tint;
     };
+    new MutationObserver(apply).observe(document.documentElement, { attributeFilter: ['data-variant'] });
+    apply();
+
+    // Jedes Foto blendet genau so weit ein, wie sein Abschnitt hereingescrollt ist.
+    const sections = [...root.querySelectorAll<HTMLElement>('[data-stufe-name]')];
+    const layers = sections.map((section) =>
+      root.querySelector<HTMLElement>(`[data-bild="${section.dataset.stufeName}"]`),
+    );
+    const blend = () => {
+      sections.forEach((section, i) => {
+        // Beginnt, wenn der Abschnitt bei 75 % der Höhe steht, und ist bei 20 % fertig.
+        const t = i === 0
+          ? 1
+          : Math.min(1, Math.max(0, (innerHeight * 0.75 - section.getBoundingClientRect().top) / (innerHeight * 0.55)));
+        const layer = layers[i];
+        if (layer) layer.style.opacity = String(t * t * (3 - 2 * t));
+      });
+    };
+    addEventListener('scroll', blend, { passive: true });
+    addEventListener('resize', blend);
+    new ResizeObserver(blend).observe(root);
+
     // Text verblasst, bevor er Logo und Uhr erreicht. iOS lässt Seiteninhalt bis unter die
     // Statusleiste scrollen, wohin ein fixierter Verlauf nicht zuverlässig reicht.
     const GONE = 64; // ab hier (px unter dem oberen Rand) unsichtbar
@@ -165,14 +185,10 @@ const fotos = await Promise.all(
     addEventListener('resize', fade);
     new ResizeObserver(fade).observe(root);
 
-    new MutationObserver(apply).observe(root, { attributeFilter: ['data-stufe'] });
-    new MutationObserver(apply).observe(document.documentElement, { attributeFilter: ['data-variant'] });
-    apply();
   }
 </script>
 
 <style>
-  @property --tint { syntax: '<color>'; inherits: true; initial-value: #101010; }
   :global(html[data-variant^='D2'] body) { background: #101010; color: #fff; }
   .ab { --p: 0; position: relative; font-family: Inter, system-ui, sans-serif; line-height: 1.55; }
   a { color: inherit; text-decoration: none; }
@@ -261,20 +277,12 @@ const fotos = await Promise.all(
   .mass section:not(.wurzeln) p { font-weight: 500; }
   .mass .more { text-shadow: none; }
 
-  /* Kein schwarzer Balken um die iPhone-Uhr: Seitenfarbe = oberer Rand des aktuellen Fotos
-     (vorab gemessen), darunter läuft sie weich ins Bild aus. Scrollender Text verblasst dort. */
-  .ab.mass { --farbe-wipfel: #335170; --farbe-krone: #49514a; --farbe-stamm: #292f1c; --farbe-jungwuchs: #62676b; --farbe-boden: #3f3b36; --farbe-wurzeln: #4c5145; --tint: var(--farbe-wipfel); }
-  .ab.mass::before { content: ''; position: fixed; z-index: 3; top: 0; right: 0; left: 0; height: calc(6.5rem + env(safe-area-inset-top)); background: linear-gradient(var(--tint) 0, var(--tint) env(safe-area-inset-top), color-mix(in srgb, var(--tint) 85%, transparent) 55%, transparent); pointer-events: none; transition: --tint 1.6s ease-in-out; }
-  .ab.mass[data-stufe='krone'] { --tint: var(--farbe-krone); }
-  .ab.mass[data-stufe='stamm'] { --tint: var(--farbe-stamm); }
-  .ab.mass[data-stufe='jungwuchs'] { --tint: var(--farbe-jungwuchs); }
-  .ab.mass[data-stufe='boden'] { --tint: var(--farbe-boden); }
-  .ab.mass[data-stufe='wurzeln'] { --tint: var(--farbe-wurzeln); }
+  /* Kein schwarzer Balken um die iPhone-Uhr: ein festes Waldgrün, das weich ins Foto ausläuft. */
+  .ab.mass { --tint: #232d1f; }
+  .ab.mass::before { content: ''; position: fixed; z-index: 3; top: 0; right: 0; left: 0; height: calc(6.5rem + env(safe-area-inset-top)); background: linear-gradient(var(--tint) 0, var(--tint) env(safe-area-inset-top), color-mix(in srgb, var(--tint) 85%, transparent) 55%, transparent); pointer-events: none; }
 
-  /* Weiche Überblendung: das neue Foto blendet über dem alten ein, das so lange stehen bleibt. */
-  .ab.mass[data-stufe] .stage div[data-bild] { transition: opacity 0s 1.6s; }
-  .ab.mass[data-stufe='wipfel'] .stage div[data-bild='wipfel'], .ab.mass[data-stufe='krone'] .stage div[data-bild='krone'], .ab.mass[data-stufe='stamm'] .stage div[data-bild='stamm'],
-  .ab.mass[data-stufe='jungwuchs'] .stage div[data-bild='jungwuchs'], .ab.mass[data-stufe='boden'] .stage div[data-bild='boden'], .ab.mass[data-stufe='wurzeln'] .stage div[data-bild='wurzeln'] { z-index: 1; transition: opacity 1.6s ease-in-out; }
+  /* Die Überblendung steuert das Skript direkt über die Scrollposition, ohne Zeitanimation. */
+  .ab.mass[data-stufe] .stage div[data-bild] { transition: none; }
 
   /* Leichter Kopf: kleines Logo-Rund und ein gläserner Anrufknopf. */
   .mass header { top: 0.75rem; left: 0.75rem; right: 0.75rem; align-items: center; }
@@ -341,6 +349,5 @@ const fotos = await Promise.all(
   }
   @media (prefers-reduced-motion: reduce) {
     .stage div { transition: none; transform: none; }
-    .ab.mass[data-stufe] .stage div[data-bild] { transition: none; }
   }
 </style>
