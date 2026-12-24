@@ -1,0 +1,113 @@
+---
+import { Phone } from '@lucide/astro';
+import Logo from '../images/Logo.svg';
+import { kontakt } from '../data/kontakt';
+---
+<header class="site-header">
+  <a class="logo" href="/" aria-label="Diermair Waldbewirtschaftung – zur Startseite">
+    <span class="mark" style={`--logo: url('${Logo.src}')`}></span>
+  </a>
+  <a class="call" href={kontakt.tel} aria-label="Anrufen">
+    <Phone size={18} aria-hidden="true" /><span>Anrufen</span>
+  </a>
+</header>
+
+<script>
+  import '../scripts/header';
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    z-index: 4;
+    top: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .site-header > * {
+    pointer-events: auto;
+  }
+
+  .logo {
+    display: block;
+    border-radius: 50%;
+    transform-origin: 0 0;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55)) drop-shadow(0 0 14px rgb(0 0 0 / 0.35));
+  }
+
+  .mark {
+    display: block;
+    width: 132px;
+    aspect-ratio: 1;
+    background: #fff;
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+
+  .call {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 44px;
+    height: 44px;
+    margin-top: 0.5rem;
+    padding: 0 1.1rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 99px;
+    background: rgb(10 20 14 / 0.3);
+    font-size: 0.95rem;
+    font-weight: 500;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* The large logo gets smaller over the first 240px of scrolling (132px -> 80px).
+     scripts/header.ts does the same where scroll-driven animations are missing. */
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .logo {
+        /* Longhands only: the minifier folds the timeline into the shorthand, which no browser reads. */
+        animation-name: shrink;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0px 240px;
+      }
+    }
+  }
+
+  @keyframes shrink {
+    to {
+      scale: 0.606;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .site-header {
+      right: 1rem;
+    }
+
+    .call {
+      width: 44px;
+      padding: 0;
+    }
+
+    .call span {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+</style>

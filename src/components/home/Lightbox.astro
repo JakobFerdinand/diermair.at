@@ -1,0 +1,72 @@
+---
+// Large view for every link with data-full. Without JavaScript the link opens the image itself.
+import { X } from '@lucide/astro';
+---
+<dialog class="lightbox" closedby="any" aria-label="Bildansicht">
+  <form method="dialog"><button aria-label="Schließen" autofocus><X size={22} aria-hidden="true" /></button></form>
+  <img alt="" />
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const image = dialog.querySelector('img')!;
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-full]');
+    // Leave modified clicks (new tab, download) to the browser.
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    image.removeAttribute('src');
+    image.src = link.href;
+    image.alt = link.getAttribute('aria-label') ?? '';
+    dialog.showModal();
+  });
+
+  // Safari has no closedby yet: close on a click on the backdrop.
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .lightbox {
+    max-width: 94vw;
+    max-height: 94vh;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    overscroll-behavior: contain;
+  }
+
+  .lightbox::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 0.88);
+  }
+
+  img {
+    max-width: 92vw;
+    max-height: 88vh;
+    max-height: 88dvh;
+    width: auto;
+  }
+
+  button {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+  }
+</style>

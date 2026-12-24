@@ -1,24 +1,138 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Hero from '../components/Hero.astro';
-import Gallery from '../components/Gallery.astro';
-import Leistungen from '../components/Leistungen.astro';
-import UeberMich from '../components/UeberMich.astro';
-import Contact from '../components/Contact.astro';
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PhotoStage from '../components/PhotoStage.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import HeightRuler from '../components/home/HeightRuler.astro';
+import AboutSheet from '../components/home/AboutSheet.astro';
+import Lightbox from '../components/home/Lightbox.astro';
+import { scenes, serviceLevels } from '../lib/scenes';
+
+const services = await Promise.all(
+  serviceLevels.map(async (level) => ({ ...level, data: (await getEntry('leistungen', level.id))!.data })),
+);
+const photos = [scenes.wipfel, ...services.map((s) => s.scene), scenes.wurzeln];
+const stops = [
+  { key: scenes.wipfel.key, ort: 'Wipfel' },
+  ...services.map((s) => ({ key: s.scene.key, ort: s.ort })),
+  { key: scenes.wurzeln.key, ort: 'Wurzeln' },
+];
 ---
 
 <Layout title="Willkommen">
-  <div class="content-wrapper">
-    <Hero />
-    <Leistungen />
-    <UeberMich />
-    <Contact />
-    <Gallery />
+  <div class="scene home">
+    <PhotoStage scenes={photos} />
+    <SiteHeader />
+    <HeightRuler stops={stops} />
+
+    <main>
+      <section data-level="wipfel">
+        <h1 data-fade>Dreißig Meter Erfahrung im Blick.</h1>
+        <p data-fade>Forstbewirtschaftung Diermair, Höhnhart.</p>
+      </section>
+
+      {services.map((service, i) => (
+        <section data-level={service.scene.key} id={i === 0 ? 'leistungen' : undefined}>
+          <span class="ort" data-fade>{service.ort}</span>
+          <h2 data-fade>{service.data.title}</h2>
+          <p data-fade>{service.data.teaser}</p>
+          <a class="more" data-fade href={`/leistungen/${service.id}`}>
+            Mehr erfahren<span class="sr-only"> über {service.data.title}</span>
+          </a>
+        </section>
+      ))}
+
+      <section data-level="wurzeln" class="roots">
+        <AboutSheet />
+      </section>
+    </main>
   </div>
+  <Lightbox />
 </Layout>
 
+<script>
+  import '../scripts/crossfade';
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.home) {
+      scroll-behavior: smooth;
+    }
+  }
+</style>
+
 <style>
-  .content-wrapper > :global(*) + :global(*) {
-    margin-top: 5rem;
+  section {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 8rem 8rem 6rem 11rem;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 28px rgb(0 0 0 / 0.45);
+  }
+
+  /* Cancels the root's scroll padding: a section's text sits at its bottom. */
+  section[id] {
+    scroll-margin-top: -11rem;
+  }
+
+  h1 {
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 7vw, 6rem);
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 4.5vw, 4rem);
+  }
+
+  section > p {
+    max-width: 34ch;
+    margin: 0 0 1.5rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+
+  .ort {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .more {
+    display: inline-block;
+    padding: 0.7rem 1.5rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #111;
+    font-weight: 600;
+    text-shadow: none;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .roots {
+    justify-content: flex-start;
+    text-shadow: none;
+  }
+
+  @media (max-width: 800px) {
+    section {
+      padding: 7rem 1rem 9rem 3.25rem;
+    }
+
+    .roots {
+      padding-right: 0.75rem;
+    }
   }
 </style>

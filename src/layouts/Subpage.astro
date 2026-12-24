@@ -1,0 +1,95 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import Layout from './Layout.astro';
+import PhotoStage from '../components/PhotoStage.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import type { Scene } from '../lib/scenes';
+
+interface Props {
+  title: string;
+  scene: Scene;
+  back?: { href: string; label: string };
+}
+const { title, scene, back = { href: '/', label: 'Zurück zur Startseite' } } = Astro.props;
+---
+<Layout title={title} themeColor={scene.colour}>
+  <div class="scene">
+    <PhotoStage scenes={[scene]} />
+    <SiteHeader />
+    <main>
+      <div class="sheet" data-fade-mask>
+        <a class="back" href={back.href}><ArrowLeft size={18} aria-hidden="true" />{back.label}</a>
+        <div class="prose">
+          <slot />
+        </div>
+        <hr />
+        <SiteFooter />
+      </div>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  main {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    /* The sheet starts below the zone in which content fades out under the logo. */
+    padding: 14rem 0.75rem 6rem;
+  }
+
+  .sheet {
+    max-width: 46rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-bottom: 1.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 99px;
+    background: var(--green-color);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .prose {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .prose :global(h1) {
+    font-size: clamp(1.9rem, 6vw, 3rem);
+    line-height: 1.05;
+    overflow-wrap: break-word;
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.5rem;
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .prose :global(h3) {
+    margin-top: 1.75rem;
+    font-size: 1.15rem;
+  }
+
+  .prose :global(:is(p, li) a) {
+    color: var(--green-color);
+    text-decoration: underline;
+  }
+
+  hr {
+    margin: 2.5rem 0 2rem;
+    border: 0;
+    border-top: 1px solid #ddd;
+  }
+</style>
