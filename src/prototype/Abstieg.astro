@@ -2,6 +2,7 @@
 // PROTOTYPE D2a–D2d: die Idee von D2 (Fotos blenden beim Abstieg über) mit je eigenem
 // Regler, eigener Textanordnung und eigenem Bildübergang.
 import { Image } from 'astro:assets';
+import { Phone } from '@lucide/astro';
 import Logo from '../images/Logo.svg';
 import Portrait from '../images/paul.jpeg';
 import UeberMich from '../data/ueber-mich.md';
@@ -43,7 +44,9 @@ const fotos = await Promise.all(
 
   <header>
     <span class="tile"><span class="mark" style={`--logo: url('${Logo.src}')`} role="img" aria-label="Diermair Waldbewirtschaftung"></span></span>
-    <a href={kontakt.tel}>Anrufen</a>
+    <a href={kontakt.tel} aria-label="Anrufen">
+      {stil === 'mass' && <Phone size={18} aria-hidden="true" />}<span>Anrufen</span>
+    </a>
   </header>
 
   <aside>
@@ -197,6 +200,18 @@ const fotos = await Promise.all(
   .mass output { transition: opacity 0.3s; }
   .mass[data-stufe='wurzeln'] output { opacity: 0; }
 
+  /* Lesbarkeit: weiche Verläufe nur dort, wo Text und Maßband liegen. */
+  .mass .stage div::after { background: linear-gradient(to top, rgb(6 14 9 / 0.86) 0%, rgb(6 14 9 / 0.62) 32%, rgb(6 14 9 / 0.18) 62%, transparent 80%), linear-gradient(to right, rgb(6 14 9 / 0.5), transparent 60%), linear-gradient(to bottom, rgb(6 14 9 / 0.35), transparent 18%); }
+  .mass section:not(.wurzeln) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 28px rgb(0 0 0 / 0.45); }
+  .mass section:not(.wurzeln) p { font-weight: 500; }
+  .mass .more { text-shadow: none; }
+
+  /* Leichter Kopf: kleines Logo-Rund und ein gläserner Anrufknopf. */
+  .mass header { top: 0.75rem; left: 0.75rem; right: 0.75rem; align-items: center; }
+  .mass .tile { padding: 3px; border-radius: 50%; background: rgb(255 255 255 / 0.9); box-shadow: 0 2px 14px rgb(0 0 0 / 0.18); }
+  .mass .mark { width: 54px; }
+  .mass header a { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 44px; height: 44px; padding: 0 1.1rem; border: 1px solid rgb(255 255 255 / 0.35); background: rgb(10 20 14 / 0.3); color: #fff; font-weight: 500; font-size: 0.95rem; backdrop-filter: blur(12px); }
+
   /* D2c Kletterseil: Karabiner als Griff, Fotos fahren von unten hoch, Text auf weißer Karte */
   .seil .stage div { clip-path: inset(100% 0 0 0); transition: opacity 0.9s, clip-path 0s 0.9s; }
   .seil aside { right: 2rem; top: 5.5rem; bottom: 1.5rem; width: 2rem; }
@@ -243,6 +258,9 @@ const fotos = await Promise.all(
     .mass .wurzeln { padding-right: 0.75rem; }
     .mass .bahn button { display: none; }
     .mass output { right: 1rem; }
+    .mass .mark { width: 52px; }
+    .mass header a { width: 44px; padding: 0; }
+    .mass header a span { display: none; }
     .seil aside { right: 0.9rem; }
     .seil .bahn button span { display: none; }
     .seil section:not(.wurzeln) > .text { padding: 1.5rem; }
