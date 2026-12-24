@@ -139,6 +139,32 @@ const fotos = await Promise.all(
         document.body.style.background = '';
       }
     };
+    // Text verblasst, bevor er Logo und Uhr erreicht. iOS lässt Seiteninhalt bis unter die
+    // Statusleiste scrollen, wohin ein fixierter Verlauf nicht zuverlässig reicht.
+    const GONE = 64; // ab hier (px unter dem oberen Rand) unsichtbar
+    const FADE = 72; // Strecke, über die ausgeblendet wird
+    const texts = root.querySelectorAll<HTMLElement>(
+      'section > h1, section > p, .text > *',
+    );
+    const sheet = root.querySelector<HTMLElement>('.sheet');
+    const fade = () => {
+      for (const el of texts) {
+        const visible = (el.getBoundingClientRect().top - GONE) / FADE;
+        el.style.opacity = visible >= 1 ? '' : String(Math.max(0, visible));
+        el.style.pointerEvents = visible <= 0 ? 'none' : '';
+      }
+      // Der weiße Block ist höher als der Bildschirm: ihn nur oben weich abschneiden.
+      if (sheet) {
+        const cut = GONE - sheet.getBoundingClientRect().top;
+        const mask = cut > -FADE ? `linear-gradient(transparent ${cut}px, #000 ${cut + FADE}px)` : '';
+        sheet.style.maskImage = mask;
+        sheet.style.setProperty('-webkit-mask-image', mask);
+      }
+    };
+    addEventListener('scroll', fade, { passive: true });
+    addEventListener('resize', fade);
+    new ResizeObserver(fade).observe(root);
+
     new MutationObserver(apply).observe(root, { attributeFilter: ['data-stufe'] });
     new MutationObserver(apply).observe(document.documentElement, { attributeFilter: ['data-variant'] });
     apply();
