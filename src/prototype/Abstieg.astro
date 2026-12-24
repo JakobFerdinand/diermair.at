@@ -117,7 +117,36 @@ const fotos = await Promise.all(
   </section>
 </div>
 
+<script>
+  // Safari färbt den Bereich um die Uhrzeit nach Seitenhintergrund bzw. theme-color.
+  const root = document.querySelector<HTMLElement>('.ab.mass');
+  if (root) {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    const apply = () => {
+      const active = document.documentElement.dataset.variant === 'D2b';
+      const tint = root.dataset.stufe
+        ? getComputedStyle(root).getPropertyValue(`--farbe-${root.dataset.stufe}`).trim()
+        : '';
+      if (active && tint) {
+        meta.content = tint;
+        if (!meta.isConnected) document.head.append(meta);
+        document.documentElement.style.background = tint;
+        document.body.style.background = tint;
+      } else if (meta.isConnected) {
+        meta.remove();
+        document.documentElement.style.background = '';
+        document.body.style.background = '';
+      }
+    };
+    new MutationObserver(apply).observe(root, { attributeFilter: ['data-stufe'] });
+    new MutationObserver(apply).observe(document.documentElement, { attributeFilter: ['data-variant'] });
+    apply();
+  }
+</script>
+
 <style>
+  @property --tint { syntax: '<color>'; inherits: true; initial-value: #101010; }
   :global(html[data-variant^='D2'] body) { background: #101010; color: #fff; }
   .ab { --p: 0; position: relative; font-family: Inter, system-ui, sans-serif; line-height: 1.55; }
   a { color: inherit; text-decoration: none; }
@@ -205,6 +234,16 @@ const fotos = await Promise.all(
   .mass section:not(.wurzeln) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 28px rgb(0 0 0 / 0.45); }
   .mass section:not(.wurzeln) p { font-weight: 500; }
   .mass .more { text-shadow: none; }
+
+  /* Kein schwarzer Balken um die iPhone-Uhr: Seitenfarbe = oberer Rand des aktuellen Fotos
+     (vorab gemessen), darunter läuft sie weich ins Bild aus. Scrollender Text verblasst dort. */
+  .ab.mass { --farbe-wipfel: #335170; --farbe-krone: #49514a; --farbe-stamm: #292f1c; --farbe-jungwuchs: #62676b; --farbe-boden: #3f3b36; --farbe-wurzeln: #4c5145; --tint: var(--farbe-wipfel); }
+  .ab.mass::before { content: ''; position: fixed; z-index: 3; top: 0; right: 0; left: 0; height: calc(6.5rem + env(safe-area-inset-top)); background: linear-gradient(var(--tint) 0, var(--tint) env(safe-area-inset-top), color-mix(in srgb, var(--tint) 85%, transparent) 55%, transparent); pointer-events: none; transition: --tint 1.6s ease-in-out; }
+  .ab.mass[data-stufe='krone'] { --tint: var(--farbe-krone); }
+  .ab.mass[data-stufe='stamm'] { --tint: var(--farbe-stamm); }
+  .ab.mass[data-stufe='jungwuchs'] { --tint: var(--farbe-jungwuchs); }
+  .ab.mass[data-stufe='boden'] { --tint: var(--farbe-boden); }
+  .ab.mass[data-stufe='wurzeln'] { --tint: var(--farbe-wurzeln); }
 
   /* Weiche Überblendung: das neue Foto blendet über dem alten ein, das so lange stehen bleibt. */
   .ab.mass[data-stufe] .stage div[data-bild] { transition: opacity 0s 1.6s; }
