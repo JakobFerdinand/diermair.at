@@ -1,0 +1,409 @@
+---
+// PROTOTYPE D2a–D2d: die Idee von D2 (Fotos blenden beim Abstieg über) mit je eigenem
+// Regler, eigener Textanordnung und eigenem Bildübergang.
+import { Image } from 'astro:assets';
+import { Phone } from '@lucide/astro';
+import Logo from '../images/Logo.svg';
+import Portrait from '../images/paul.jpeg';
+import UeberMich from '../data/ueber-mich.md';
+import { photo, full, galerie } from './photos';
+import { kontakt } from './kontakt';
+import { etagen, stufen } from './etagen';
+
+interface Props {
+  stil: 'baum' | 'mass' | 'seil' | 'bilder';
+  /** nur beim Maßband: großes Logo in Weiß bzw. Schwarz */
+  logo?: 'weiss' | 'schwarz';
+  /** D2bl: Schlussteil ohne weiße Karte */
+  leicht?: boolean;
+}
+const { stil, logo, leicht } = Astro.props;
+const variante = leicht ? 'D2bl' : logo === 'weiss' ? 'D2bw' : logo === 'schwarz' ? 'D2bs' : 'D2b';
+
+const buehne = [
+  { key: 'wipfel', bild: photo('image00015') },
+  ...etagen.map(({ key, bild }) => ({ key, bild })),
+  { key: 'wurzeln', bild: photo('IMG_1663') },
+];
+const titel = {
+  baum: 'Vom Wipfel zum Boden.',
+  mass: 'Dreißig Meter Erfahrung im Blick.',
+  seil: 'Sicher gesichert, sauber gearbeitet.',
+  bilder: 'Ein Wald. Sechs Blicke.',
+}[stil];
+const aeste = Array.from({ length: 26 }, (_, i) => {
+  const y = 30 + i * 33;
+  const w = 10 + i * 3 + (i % 3) * 6;
+  return `M100 ${y} q ${-w * 0.45} 12 ${-w} 40 M100 ${y + 9} q ${w * 0.45} 12 ${w} 40`;
+}).join(' ');
+const fotos = await Promise.all(
+  galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
+);
+---
+<div class:list={['ab', stil, logo && `gross ${logo}`, leicht && 'leicht']} data-variante={stil === 'mass' ? variante : undefined} data-hoehe data-stufe="wipfel">
+  <div class="stage" aria-hidden="true">
+    {buehne.map((b) => (
+      <div data-bild={b.key}><Image src={b.bild} alt="" width={1400} widths={[800, 1400, 2000]} sizes="100vw" loading="lazy" /></div>
+    ))}
+  </div>
+
+  <header>
+    <span class="tile"><span class="mark" style={`--logo: url('${Logo.src}')`} role="img" aria-label="Diermair Waldbewirtschaftung"></span></span>
+    <a href={kontakt.tel} aria-label="Anrufen">
+      {stil === 'mass' && <Phone size={18} aria-hidden="true" />}<span>Anrufen</span>
+    </a>
+  </header>
+
+  <aside>
+    <output>30 m</output>
+    {stil === 'bilder' && (
+      <div class="thumbs">
+        {stufen.map((s, i) => (
+          <button type="button" data-jump={s.key} aria-label={s.ort}>
+            <Image src={buehne[i]!.bild} alt="" width={160} height={160} fit="cover" loading="lazy" />
+            <span>{s.ort}</span>
+          </button>
+        ))}
+      </div>
+    )}
+    <div class="bahn">
+      {stil === 'baum' && (
+        <svg viewBox="0 0 200 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M100 0 V1000" /><path d={aeste} />
+        </svg>
+      )}
+      <input type="range" min="0" max="1000" value="0" aria-label="Höhe wählen" />
+      <b aria-hidden="true"></b>
+      <i aria-hidden="true"></i>
+      {stil !== 'bilder' && stufen.map((s) => <button type="button" data-jump={s.key}><span>{s.ort}</span></button>)}
+    </div>
+  </aside>
+
+  <section data-stufe-name="wipfel">
+    <h1>{titel}</h1>
+    <p>Forstbewirtschaftung Diermair, Höhnhart.</p>
+  </section>
+
+  {etagen.map((e) => (
+    <section data-stufe-name={e.key}>
+      <div class="text">
+        <span class="ort">{e.ort}</span>
+        <h2>{e.title}</h2>
+        <p>{e.teaser}</p>
+        <a class="more" href={`/leistungen/${e.id}`}>Mehr erfahren</a>
+      </div>
+    </section>
+  ))}
+
+  <section data-stufe-name="wurzeln" class="wurzeln">
+    <div class="sheet">
+      <div class="about">
+        <Image src={Portrait} alt="Paul Diermair" width={560} loading="lazy" />
+        <div>
+          <h2>Paul Diermair</h2>
+          <p><strong>Forstwart &amp; Forstwirtschaftsmeister</strong></p>
+          <UeberMich />
+        </div>
+      </div>
+      <div class="reel">
+        {fotos.map((f) => (
+          <button type="button" data-full={f.full} aria-label={f.alt}>
+            <Image src={f.image} alt="" width={280} height={350} fit="cover" loading="lazy" />
+          </button>
+        ))}
+      </div>
+      <div class="contact">
+        <a href={kontakt.tel}>{kontakt.telefon}</a>
+        <a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a>
+        <span>{kontakt.adresse}</span>
+      </div>
+      <small><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></small>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Safari färbt den Bereich um die Uhrzeit nach Seitenhintergrund bzw. theme-color.
+  const roots = [...document.querySelectorAll<HTMLElement>('.ab.mass')];
+  const current = () => roots.find((r) => r.dataset.variante === document.documentElement.dataset.variant);
+  if (roots.length) {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    // Wo der Browser kein Foto bis unter die Uhr zeichnet (Seitenanfang, ältere Versionen),
+    // zeigt er die Seitenfarbe. Sie folgt stufenlos dem oberen Rand des sichtbaren Fotos.
+    const colors: Record<string, number[]> = {
+      wipfel: [51, 81, 112], krone: [73, 81, 74], stamm: [41, 47, 28],
+      jungwuchs: [98, 103, 107], boden: [63, 59, 54], wurzeln: [76, 81, 69],
+    };
+    const paint = (rgb: number[] | null) => {
+      const hex = rgb ? '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('') : '';
+      // Nur zurücksetzen, was dieses Skript selbst gesetzt hat (andere Varianten färben auch).
+      if (!hex && !meta.isConnected) return;
+      if (hex) {
+        meta.content = hex;
+        if (!meta.isConnected) document.head.append(meta);
+      } else {
+        meta.remove();
+      }
+      document.documentElement.style.background = hex;
+      document.body.style.background = hex;
+      current()?.style.setProperty('--tint', hex);
+    };
+
+    // Jedes Foto blendet genau so weit ein, wie sein Abschnitt hereingescrollt ist.
+    const blend = () => {
+      const root = current();
+      if (!root) return paint(null);
+      const sections = [...root.querySelectorAll<HTMLElement>('[data-stufe-name]')];
+      let color = colors.wipfel!;
+      sections.forEach((section, i) => {
+        // Beginnt, wenn der Abschnitt bei 75 % der Höhe steht, und ist bei 20 % fertig.
+        const t = i === 0
+          ? 1
+          : Math.min(1, Math.max(0, (innerHeight * 0.75 - section.getBoundingClientRect().top) / (innerHeight * 0.55)));
+        const weight = t * t * (3 - 2 * t);
+        const layer = root.querySelector<HTMLElement>(`[data-bild="${section.dataset.stufeName}"]`);
+        if (layer) layer.style.opacity = String(weight);
+        const name = section.dataset.stufeName!;
+        const next = name === 'wurzeln' && root.classList.contains('leicht') ? [26, 31, 24] : colors[name]!;
+        color = color.map((v, c) => v + (next[c]! - v) * weight);
+      });
+      paint(color);
+    };
+    addEventListener('scroll', blend, { passive: true });
+    addEventListener('resize', blend);
+    roots.forEach((r) => new ResizeObserver(blend).observe(r));
+    new MutationObserver(blend).observe(document.documentElement, { attributeFilter: ['data-variant'] });
+    blend();
+
+    // Text verblasst, bevor er Logo und Uhr erreicht. iOS lässt Seiteninhalt bis unter die
+    // Statusleiste scrollen, wohin ein fixierter Verlauf nicht zuverlässig reicht.
+    const FADE = 72; // Strecke, über die ausgeblendet wird
+    const fade = () => {
+      const root = current();
+      if (!root) return;
+      // Das große Logo wird beim Scrollen kleiner.
+      root.style.setProperty('--klein', String(Math.min(1, scrollY / 240)));
+      const texts = root.querySelectorAll<HTMLElement>('section > h1, section > p, .text > *');
+      const sheet = root.querySelector<HTMLElement>('.sheet');
+      // Ab der Unterkante des Logos ist alles unsichtbar.
+      const GONE = root.querySelector('.tile')!.getBoundingClientRect().bottom;
+      for (const el of texts) {
+        const visible = (el.getBoundingClientRect().top - GONE) / FADE;
+        el.style.opacity = visible >= 1 ? '' : String(Math.max(0, visible));
+        el.style.pointerEvents = visible <= 0 ? 'none' : '';
+      }
+      // Der weiße Block ist höher als der Bildschirm: ihn nur oben weich abschneiden.
+      if (sheet) {
+        const cut = GONE - sheet.getBoundingClientRect().top;
+        const mask = cut > -FADE ? `linear-gradient(transparent ${cut}px, #000 ${cut + FADE}px)` : '';
+        sheet.style.maskImage = mask;
+        sheet.style.setProperty('-webkit-mask-image', mask);
+      }
+    };
+    addEventListener('scroll', fade, { passive: true });
+    addEventListener('resize', fade);
+    roots.forEach((r) => new ResizeObserver(fade).observe(r));
+    new MutationObserver(fade).observe(document.documentElement, { attributeFilter: ['data-variant'] });
+
+  }
+</script>
+
+<style>
+  :global(html[data-variant^='D2'] body) { background: #101010; color: #fff; }
+  .ab { --p: 0; position: relative; font-family: Inter, system-ui, sans-serif; line-height: 1.55; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  h1, h2 { font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; margin: 0 0 1rem; overflow-wrap: anywhere; hyphens: manual; text-wrap: balance; }
+  h1 { font-size: clamp(2.5rem, 7vw, 6rem); max-width: 14ch; }
+  h2 { font-size: clamp(1.9rem, 4.5vw, 4rem); }
+  .stage { position: fixed; top: 0; right: 0; left: 0; height: 100vh; height: 100lvh; }
+  .stage div { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s, transform 1.4s, clip-path 0.9s; }
+  .stage div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0.2) 30%, rgb(0 0 0 / 0.75)); }
+  .stage img { width: 100%; height: 100%; object-fit: cover; }
+  .ab[data-stufe='wipfel'] .stage [data-bild='wipfel'],
+  .ab[data-stufe='krone'] .stage [data-bild='krone'],
+  .ab[data-stufe='stamm'] .stage [data-bild='stamm'],
+  .ab[data-stufe='jungwuchs'] .stage [data-bild='jungwuchs'],
+  .ab[data-stufe='boden'] .stage [data-bild='boden'],
+  .ab[data-stufe='wurzeln'] .stage [data-bild='wurzeln'] { opacity: 1; transform: none; clip-path: inset(0); transition: opacity 0.8s, transform 1.4s, clip-path 0.9s; }
+
+  .ab.seil[data-stufe='wipfel'] .stage [data-bild='wipfel'], .ab.seil[data-stufe='krone'] .stage [data-bild='krone'], .ab.seil[data-stufe='stamm'] .stage [data-bild='stamm'],
+  .ab.seil[data-stufe='jungwuchs'] .stage [data-bild='jungwuchs'], .ab.seil[data-stufe='boden'] .stage [data-bild='boden'], .ab.seil[data-stufe='wurzeln'] .stage [data-bild='wurzeln'] { z-index: 1; transition: opacity 0s, clip-path 0.9s; }
+
+  header { position: fixed; z-index: 4; top: 1rem; left: 1rem; right: 1rem; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .tile { display: block; padding: 4px; border-radius: 1.25rem; background: #fff; }
+  .mark { display: block; width: 92px; aspect-ratio: 1; background: #14532d; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+  header a { background: #fff; color: #111; border-radius: 99px; padding: 0.6rem 1.4rem; font-weight: 600; }
+
+  section { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 8rem 8rem 6rem clamp(1.25rem, 6vw, 6rem); text-shadow: 0 1px 12px rgb(0 0 0 / 0.55); }
+  section p { font-size: 1.2rem; max-width: 34ch; margin: 0 0 1.5rem; }
+  .text { max-width: 100%; }
+  .ort { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+  .more { display: inline-block; background: #fff; color: #111; text-shadow: none; border-radius: 99px; padding: 0.7rem 1.5rem; font-weight: 600; }
+  .wurzeln { justify-content: flex-start; text-shadow: none; }
+  .sheet { width: 100%; max-width: 62rem; min-width: 0; background: #fff; color: #111; border-radius: 1.5rem; padding: clamp(1.25rem, 4vw, 3rem); }
+  .sheet h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); }
+  .sheet p { font-size: 1rem; max-width: none; margin: 0 0 1rem; }
+  .about { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; }
+  .about > :global(img) { width: 100%; height: auto; border-radius: 1rem; }
+  .reel { display: flex; gap: 0.5rem; overflow-x: auto; margin: 2rem 0; }
+  .reel button { flex: 0 0 11rem; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .reel :global(img) { width: 100%; height: auto; border-radius: 0.75rem; }
+  .contact { display: flex; flex-direction: column; gap: 0.25rem; font-size: 1.15rem; overflow-wrap: anywhere; margin-bottom: 1.5rem; }
+  .contact a:first-child { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.03em; }
+
+  /* Gemeinsame Regler-Mechanik */
+  aside { position: fixed; z-index: 3; display: flex; flex-direction: column; align-items: center; }
+  output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bahn { position: relative; flex: 1; min-height: 0; }
+  input { position: absolute; left: 50%; top: 0; width: 2.75rem; height: 100%; margin: 0; translate: -50% 0; writing-mode: vertical-lr; opacity: 0; cursor: ns-resize; z-index: 2; touch-action: none; }
+  b, i { position: absolute; pointer-events: none; }
+  i { left: 50%; top: calc(var(--p) * 100%); translate: -50% -50%; }
+  input:focus-visible ~ i { outline: 3px solid #fff; outline-offset: 3px; }
+  .bahn button { position: absolute; z-index: 3; left: 50%; top: calc(var(--at, 0) * 100%); translate: -50% -50%; padding: 0; border: 0; cursor: pointer; }
+  .bahn button[aria-current] { pointer-events: none; }
+  .bahn button span { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; pointer-events: none; opacity: 0.6; font: 600 0.85rem Inter, system-ui, sans-serif; color: #fff; text-shadow: 0 1px 6px #000; }
+  .bahn button[aria-current] span { opacity: 1; }
+
+  /* D2a Baum: Zeichnung aus D3 auf dunklem Glas */
+  .baum aside { right: 1rem; top: 5rem; bottom: 1.5rem; width: 9rem; padding: 0.75rem 0 1rem; border-radius: 1.5rem; background: rgb(10 20 14 / 0.45); backdrop-filter: blur(14px); }
+  .baum header { right: 11rem; }
+  .baum section { padding-right: 12rem; }
+  .baum output { font: 400 1.5rem 'Iowan Old Style', Palatino, Georgia, serif; margin-bottom: 0.75rem; }
+  .baum .bahn { width: 100%; }
+  .baum svg { width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / 0.65); stroke-width: 1; }
+  .baum path { vector-effect: non-scaling-stroke; }
+  .baum i { width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #f26419; border: 3px solid #fff; }
+  .baum .bahn button { left: 0.6rem; translate: 0 -50%; background: none; min-height: 1.5rem; }
+  .baum .bahn button span { position: static; translate: none; display: block; }
+
+  /* D2b Maßband aus D1: Striche je Meter, sehr große Höhenzahl */
+  .mass aside { left: 0; top: 8.5rem; bottom: 1.5rem; width: 9rem; align-items: stretch; padding-left: 1rem; }
+  .mass section { padding-left: 11rem; }
+  .mass output { order: 2; position: fixed; right: clamp(1rem, 4vw, 3rem); bottom: 4.5rem; font-size: clamp(3rem, 11vw, 10rem); font-weight: 200; letter-spacing: -0.06em; line-height: 1; text-shadow: 0 2px 20px rgb(0 0 0 / 0.4); }
+  .mass .bahn { background: repeating-linear-gradient(rgb(255 255 255 / 0.85) 0 1px, transparent 1px calc(100% / 30)) left / 0.75rem 100% no-repeat, repeating-linear-gradient(#fff 0 2px, transparent 2px calc(100% / 6)) left / 1.5rem 100% no-repeat; border-bottom: 1px solid #fff; }
+  .mass input { left: 1rem; }
+  .mass i { left: 0; width: 2.5rem; height: 3px; translate: 0 -50%; background: #ff5a36; box-shadow: 0 0 8px rgb(0 0 0 / 0.5); }
+  .mass .bahn button { left: 3rem; translate: 0 -50%; background: none; height: 1.5rem; }
+  .mass .bahn button span { position: static; translate: none; display: block; }
+
+  .mass output { transition: opacity 0.3s; }
+  .mass[data-stufe='wurzeln'] output { opacity: 0; }
+
+  /* Lesbarkeit: weiche Verläufe nur dort, wo Text und Maßband liegen. */
+  .mass .stage div::after { background: linear-gradient(to top, rgb(6 14 9 / 0.86) var(--over), rgb(6 14 9 / 0.62) calc(var(--over) + 30%), rgb(6 14 9 / 0.18) calc(var(--over) + 56%), transparent calc(var(--over) + 70%)), linear-gradient(to right, rgb(6 14 9 / 0.5), transparent 60%), linear-gradient(to bottom, rgb(6 14 9 / 0.4) var(--over), transparent calc(var(--over) + 140px)); }
+  .mass section:not(.wurzeln) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 28px rgb(0 0 0 / 0.45); }
+  .mass section:not(.wurzeln) p { font-weight: 500; }
+  .mass .more { text-shadow: none; }
+
+  /* iOS zeichnet unter Uhr und Adressleiste nur scrollenden Inhalt, nichts Fixiertes. Die Fotos
+     sind deshalb "sticky" statt "fixed" und ragen oben und unten um --over über den Rand. */
+  .ab.mass { --over: 140px; }
+  .ab.mass .stage { position: sticky; top: calc(-1 * var(--over)); height: calc(100vh + 2 * var(--over)); height: calc(100lvh + 2 * var(--over)); margin-top: calc(-1 * var(--over)); margin-bottom: calc(-100vh - var(--over)); margin-bottom: calc(-100lvh - var(--over)); }
+
+  /* Weicher Übergang zur Farbfläche um die Uhr: oberhalb des Randes deckend, darunter ins Foto
+     auslaufend. Liegt in der scrollenden Bühne, sieht also mit und ohne Foto dahinter gleich aus. */
+  .ab.mass .stage::after { content: ''; position: absolute; z-index: 2; top: 0; right: 0; left: 0; height: calc(var(--over) + 7rem); background: linear-gradient(var(--tint, #335170) var(--over), color-mix(in srgb, var(--tint, #335170) 72%, transparent) calc(var(--over) + 2rem), color-mix(in srgb, var(--tint, #335170) 28%, transparent) calc(var(--over) + 4.5rem), transparent); }
+
+  /* Die Überblendung steuert das Skript direkt über die Scrollposition, ohne Zeitanimation. */
+  .ab.mass[data-stufe] .stage div[data-bild] { transition: none; }
+
+  /* Leichter Kopf: kleines Logo-Rund und ein gläserner Anrufknopf. */
+  .mass header { top: 0.75rem; left: 0.75rem; right: 0.75rem; align-items: center; }
+  .mass .tile { padding: 3px; border-radius: 50%; background: rgb(255 255 255 / 0.9); box-shadow: 0 2px 14px rgb(0 0 0 / 0.18); }
+  .mass .mark { width: 54px; }
+  .mass header a { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 44px; height: 44px; padding: 0 1.1rem; border: 1px solid rgb(255 255 255 / 0.35); background: rgb(10 20 14 / 0.3); color: #fff; font-weight: 500; font-size: 0.95rem; backdrop-filter: blur(12px); }
+
+  /* D2c Kletterseil: Karabiner als Griff, Fotos fahren von unten hoch, Text auf weißer Karte */
+  .seil .stage div { clip-path: inset(100% 0 0 0); transition: opacity 0.9s, clip-path 0s 0.9s; }
+  .seil aside { right: 2rem; top: 5.5rem; bottom: 1.5rem; width: 2rem; }
+  .seil output { background: #ff6a13; color: #111; border-radius: 0.5rem; padding: 0.2rem 0.6rem; font-weight: 800; font-size: 0.9rem; margin-bottom: 1rem; }
+  .seil .bahn { width: 9px; border-radius: 9px; background: repeating-linear-gradient(45deg, #e8e2d0 0 4px, #9a9078 4px 6px, #e8e2d0 6px 9px, #2f7d4f 9px 12px); box-shadow: 0 0 8px rgb(0 0 0 / 0.6); }
+  .seil i { width: 1.5rem; height: 2.4rem; border-radius: 50% / 35%; border: 5px solid #ff6a13; box-shadow: 0 2px 8px rgb(0 0 0 / 0.6); background: transparent; }
+  .seil .bahn button { width: 17px; height: 11px; border-radius: 50%; background: #d8d0ba; box-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .seil .bahn button span { right: 2rem; }
+  .seil section:not(.wurzeln) { justify-content: center; text-shadow: none; }
+  .seil section:not(.wurzeln) > .text, .seil section[data-stufe-name='wipfel'] > * { color: #111; }
+  .seil section:not(.wurzeln) > .text { background: #fff; border-radius: 1.5rem; padding: 2.5rem; max-width: 30rem; box-shadow: 0 20px 60px rgb(0 0 0 / 0.3); }
+  .seil section:not(.wurzeln) h2 { font-size: clamp(1.35rem, 3vw, 2.4rem); }
+  .seil .more { background: #14532d; color: #fff; }
+  .seil section[data-stufe-name='wipfel'] > * { color: #fff; text-shadow: 0 2px 16px rgb(0 0 0 / 0.7); }
+
+  /* D2d Vorschaubilder: zentrierter Text, Leiste aus Miniaturen */
+  .bilder .stage div { transform: scale(1.18); }
+  .bilder section:not(.wurzeln) { justify-content: center; align-items: center; text-align: center; padding-inline: 8rem; }
+  .bilder section:not(.wurzeln) p { margin-inline: auto; }
+  .bilder h1, .bilder h2 { font-size: clamp(2.5rem, 7vw, 7rem); }
+  .bilder .sheet h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); }
+  .bilder aside { right: 1rem; top: 5rem; bottom: 1.5rem; display: grid; grid-template-columns: auto 4px; grid-template-rows: auto minmax(0, 1fr); gap: 0.75rem; align-items: stretch; }
+  .bilder output { grid-column: 1 / -1; justify-self: center; font-weight: 700; }
+  .bilder .thumbs { display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; min-height: 0; }
+  .bilder .thumbs button { position: relative; flex: 0 1 4.5rem; min-height: 0; aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 0.9rem; background: none; overflow: hidden; cursor: pointer; opacity: 0.6; transition: opacity 0.2s, scale 0.2s; }
+  .bilder .thumbs :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .bilder .thumbs button[aria-current] { opacity: 1; border-color: #fff; scale: 1.1; }
+  .bilder .thumbs span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bilder .bahn { width: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.3); }
+  .bilder b { left: 0; top: 0; width: 4px; height: calc(var(--p) * 100%); border-radius: 4px; background: #fff; }
+  .bilder i { width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+
+  @media (max-width: 800px) {
+    .ab header { right: 1rem; }
+    .mark { width: 72px; }
+    section, .baum section, .mass section, .bilder section:not(.wurzeln) { padding: 7rem 4rem 6rem 1.25rem; }
+    .wurzeln, .baum .wurzeln { padding-left: 0.75rem; padding-right: 3.75rem; }
+    .about { grid-template-columns: minmax(0, 1fr); }
+    .baum aside { right: 0.4rem; top: 4.75rem; width: 3rem; }
+    .baum output { font-size: 0.9rem; }
+    .baum .bahn button { display: none; }
+    .mass aside { width: 2.5rem; padding-left: 0.25rem; }
+    .mass section { padding: 7rem 1rem 9rem 3.25rem; }
+    .mass .wurzeln { padding-right: 0.75rem; }
+    .mass .bahn button { display: none; }
+    .mass output { right: 1rem; }
+    .mass .mark { width: 52px; }
+    .mass header a { width: 44px; padding: 0; }
+    .mass header a span { display: none; }
+    .seil aside { right: 0.9rem; }
+    .seil .bahn button span { display: none; }
+    .seil section:not(.wurzeln) > .text { padding: 1.5rem; }
+    .bilder aside { right: 0.4rem; gap: 0.4rem; }
+    .bilder .thumbs button { flex-basis: 2.5rem; width: 2.5rem; border-radius: 0.6rem; }
+    .bilder section:not(.wurzeln) { padding-inline: 1rem 4.25rem; }
+    .bilder section:not(.wurzeln) h2 { font-size: 1.7rem; }
+  }
+  /* D2b mit großem Logo: oben groß, beim Scrollen etwas kleiner. */
+  .ab.mass.gross header { align-items: flex-start; }
+  .ab.mass.gross header a { margin-top: 0.5rem; }
+  .ab.mass.gross aside { top: 10rem; }
+  .ab.mass.gross .tile { display: block; position: relative; padding: 0; background: none; box-shadow: none; border: 0; }
+  .ab.mass.gross .mark { position: relative; width: calc(132px - 52px * var(--klein, 0)); }
+  .ab.mass.weiss .tile { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55)) drop-shadow(0 0 14px rgb(0 0 0 / 0.35)); }
+  .ab.mass.weiss .mark { background: #fff; }
+  /* Schwarz braucht auf dunklen Fotos Licht dahinter: ein weicher Schein ohne Rand. */
+  .ab.mass.schwarz .tile::before { content: ''; position: absolute; inset: -30%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.96) 55%, rgb(255 255 255 / 0.75) 70%, transparent); }
+  .ab.mass.schwarz .mark { background: #0b0b0b; }
+  /* D2bl: statt der weißen Karte steht alles direkt auf dem abgedunkelten Foto. */
+  .ab.leicht [data-bild='wurzeln']::after { background: linear-gradient(to bottom, rgb(14 18 13 / 0.78) var(--over), rgb(14 18 13 / 0.86)); }
+  .ab.leicht .wurzeln { justify-content: center; padding-inline: 4.25rem 1.25rem; }
+  .ab.leicht .sheet { max-width: 40rem; padding: 0; border-radius: 0; background: none; color: #fff; }
+  .ab.leicht .about { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+  .ab.leicht .about > :global(img) { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; }
+  .ab.leicht .sheet h2 { margin: 0 0 0.25rem; font-size: clamp(2.2rem, 8vw, 3rem); font-weight: 300; }
+  .ab.leicht .sheet p { line-height: 1.65; color: rgb(255 255 255 / 0.9); }
+  .ab.leicht .sheet p :global(strong) { font-weight: 600; color: #fff; }
+  .ab.leicht .reel { gap: 2px; margin: 2rem -1.25rem 2rem 0; scrollbar-width: none; }
+  .ab.leicht .reel button { flex-basis: 9rem; }
+  .ab.leicht .reel :global(img) { border-radius: 0; }
+  .ab.leicht .contact { gap: 0; font-size: 1.05rem; }
+  .ab.leicht .contact > * { padding: 1.1rem 0; border-top: 1px solid rgb(255 255 255 / 0.22); color: #fff; font-size: 1.05rem; font-weight: 400; letter-spacing: 0; text-decoration: none; }
+  .ab.leicht .contact a:first-child { font-size: 2rem; font-weight: 300; }
+  .ab.leicht .contact a:nth-child(2) { font-size: min(1.05rem, 3.9vw); }
+  .ab.leicht .contact > :last-child { border-bottom: 1px solid rgb(255 255 255 / 0.22); }
+  .ab.leicht small { color: rgb(255 255 255 / 0.6); }
+  .ab.leicht small a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    .stage div { transition: none; transform: none; }
+  }
+</style>

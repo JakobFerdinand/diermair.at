@@ -1,0 +1,65 @@
+---
+// Schwebende Leiste zum Umschalten. Auf diermair.at nie sichtbar (siehe pages/index.astro).
+---
+<div class="switcher" data-switcher hidden>
+  <button type="button" data-step="-1" aria-label="Vorherige Variante">←</button>
+  <output aria-live="polite"></output>
+  <button type="button" data-step="1" aria-label="Nächste Variante">→</button>
+</div>
+
+<style>
+  .switcher { position: fixed; z-index: 100; bottom: 1rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem; border-radius: 99px; background: #ff2d8a; color: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / 0.4); font: 700 0.9rem system-ui, sans-serif; white-space: nowrap; }
+  .switcher[hidden] { display: none; }
+  button { width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: #111; color: #fff; cursor: pointer; }
+  output { min-width: 11rem; text-align: center; }
+</style>
+
+<script>
+  const names: Record<string, string> = {
+    A: 'A (Waldblick)',
+    B: 'B (Werkbuch)',
+    D1: 'D1 (Messlatte)',
+    D2: 'D2 (Abstieg)',
+    D2a: 'D2a (Baum)',
+    D2b: 'D2b (Maßband)',
+    D2bw: 'D2b Logo weiß',
+    D2bs: 'D2b Logo schwarz',
+    D2bl: 'D2b leicht',
+    D2bu: 'D2b leicht, Unterseite',
+    D2c: 'D2c (Kletterseil)',
+    D2d: 'D2d (Bildleiste)',
+    D3: 'D3 (Baumriss)',
+    E: 'E (Plakat)',
+    current: 'Aktuelles Design',
+  };
+  const keys = Object.keys(names);
+  const root = document.documentElement;
+  const bar = document.querySelector<HTMLElement>('[data-switcher]');
+  const label = bar?.querySelector('output');
+
+  if (bar && label && root.dataset.prototype === 'on') {
+    const show = () => (label.textContent = names[root.dataset.variant!] ?? '');
+    const step = (delta: number) => {
+      const next = keys[(keys.indexOf(root.dataset.variant!) + delta + keys.length) % keys.length]!;
+      const url = new URL(location.href);
+      url.searchParams.set('variant', next);
+      url.hash = '';
+      history.replaceState(null, '', url);
+      root.dataset.variant = next;
+      window.scrollTo(0, 0);
+      show();
+    };
+    bar.hidden = false;
+    show();
+    bar.querySelectorAll<HTMLElement>('[data-step]').forEach((button) =>
+      button.addEventListener('click', () => step(Number(button.dataset.step))),
+    );
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const target = event.target as HTMLElement;
+      if (target.closest('input, textarea, [contenteditable], dialog, .reel')) return;
+      if (document.querySelector('dialog[open]')) return;
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+  }
+</script>

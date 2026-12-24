@@ -1,0 +1,135 @@
+---
+// PROTOTYPE A "Waldblick": bildgetrieben, große Fotos, Leistungen als Wechselzeilen.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Logo from '../images/Logo.svg';
+import Portrait from '../images/paul.jpeg';
+import UeberMich from '../data/ueber-mich.md';
+import { photo, full, galerie } from './photos';
+import { kontakt } from './kontakt';
+import HoehenLeiste from './HoehenLeiste.astro';
+
+const leistungen = (await getCollection('leistungen')).sort((a, b) => a.data.order - b.data.order);
+const bilder: Record<string, string> = {
+  beratung: 'IMG_9679',
+  holzernte: 'image00021',
+  spezialbaumfaellung: 'image00015',
+  waldpflege: 'IMG_8989',
+};
+const fotos = await Promise.all(
+  galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
+);
+const logoUrl = `--logo: url('${Logo.src}')`;
+---
+<div class="a" data-hoehe>
+  <HoehenLeiste stil="a" stufen={[{ key: 'start', ort: 'Start' }, { key: 'leistungen', ort: 'Leistungen' }, { key: 'ueber', ort: 'Über mich' }, { key: 'fotos', ort: 'Fotos' }, { key: 'kontakt', ort: 'Kontakt' }]} />
+  <header>
+    <a href="#a-top" class="mark" style={logoUrl} aria-label="Diermair Waldbewirtschaftung"></a>
+    <nav>
+      <a href="#a-leistungen">Leistungen</a>
+      <a href="#a-ueber">Über mich</a>
+      <a href="#a-fotos">Fotos</a>
+      <a href="#a-kontakt" class="pill">Kontakt</a>
+    </nav>
+  </header>
+
+  <section data-stufe-name="start" class="hero" id="a-top">
+    <Image src={photo('IMG_2706')} alt="Waldarbeit am Hang unter blauem Himmel" width={1200} widths={[700, 1200, 2000]} sizes="100vw" loading="lazy" />
+    <div>
+      <h1>Arbeit im Wald,<br />mit Weitblick.</h1>
+      <p>Beratung, Holzernte, Waldpflege und Spezialbaumfällung aus Höhnhart.</p>
+      <a class="btn" href={kontakt.tel}>{kontakt.telefon}</a>
+    </div>
+  </section>
+
+  <section data-stufe-name="leistungen" id="a-leistungen" class="rows">
+    {leistungen.map((l) => (
+      <article>
+        <Image src={photo(bilder[l.id] ?? 'IMG_1111')} alt="" width={900} widths={[500, 900, 1300]} sizes="(max-width: 800px) 100vw, 50vw" loading="lazy" />
+        <div>
+          <h2>{l.data.title}</h2>
+          <p>{l.data.teaser}</p>
+          <a href={`/leistungen/${l.id}`}>Mehr erfahren →</a>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section data-stufe-name="ueber" id="a-ueber" class="about">
+    <Image src={Portrait} alt="Paul Diermair" width={640} loading="lazy" />
+    <div>
+      <h2>Paul Diermair</h2>
+      <p class="sub">Forstwart &amp; Forstwirtschaftsmeister</p>
+      <UeberMich />
+    </div>
+  </section>
+
+  <section data-stufe-name="fotos" id="a-fotos" class="photos">
+    <h2>Einblicke</h2>
+    <div>
+      {fotos.map((f) => (
+        <button type="button" data-full={f.full} aria-label={f.alt}>
+          <Image src={f.image} alt="" width={600} loading="lazy" />
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <footer data-stufe-name="kontakt" id="a-kontakt">
+    <span class="mark big" style={logoUrl} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
+    <h2>Reden wir über Ihren Wald.</h2>
+    <p><a href={kontakt.tel}>{kontakt.telefon}</a></p>
+    <p><a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a></p>
+    <p>{kontakt.adresse}</p>
+    <p class="legal"><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></p>
+  </footer>
+</div>
+
+<style>
+  :global(html[data-variant='A'] body) { background: #fff; color: #17211b; }
+  .a { --g: #14532d; font-family: system-ui, sans-serif; line-height: 1.6; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  h1, h2 { line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 1rem; text-wrap: balance; }
+  h2 { font-size: clamp(1.7rem, 3.5vw, 2.6rem); }
+  .mark { display: block; width: 92px; aspect-ratio: 1; background: var(--g); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem clamp(1rem, 4vw, 3rem); }
+  nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.25rem 1.5rem; }
+  nav a { text-decoration: none; font-weight: 500; }
+  .pill, .btn { background: var(--g); color: #fff; border-radius: 99px; padding: 0.6rem 1.4rem; text-decoration: none; }
+  .hero { position: relative; display: grid; min-height: 82vh; margin: 0 clamp(0.5rem, 1.5vw, 1.25rem); border-radius: 1.25rem; overflow: hidden; }
+  .hero > :global(*) { grid-area: 1 / 1; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero > div { z-index: 1; align-self: end; color: #fff; padding: clamp(1.25rem, 5vw, 4rem); padding-top: 8rem; background: linear-gradient(transparent, rgb(8 24 14 / 0.82)); }
+  .hero h1 { font-size: clamp(2.4rem, 7vw, 5.5rem); }
+  .hero p { font-size: 1.2rem; max-width: 34ch; }
+  .hero .btn { display: inline-block; background: #fff; color: var(--g); font-weight: 700; }
+  .rows { padding: clamp(3rem, 9vw, 8rem) 0 0; }
+  .rows article { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+  .rows article > :global(img) { width: 100%; height: 32rem; object-fit: cover; }
+  .rows article > div { padding: clamp(1.5rem, 6vw, 6rem); }
+  .rows article:nth-child(even) { background: #f3f5f1; }
+  .rows article:nth-child(even) > :global(img) { order: 2; }
+  .rows a { font-weight: 700; color: var(--g); }
+  .about { display: grid; grid-template-columns: 2fr 3fr; gap: clamp(2rem, 6vw, 6rem); max-width: 72rem; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) 1.25rem; }
+  .about img { width: 100%; height: auto; border-radius: 1.25rem; }
+  .sub { color: var(--g); font-weight: 600; margin-top: -0.5rem; }
+  .photos { padding: 0 clamp(0.5rem, 1.5vw, 1.25rem) 5rem; }
+  .photos h2 { text-align: center; }
+  .photos > div { columns: 4 10rem; column-gap: 0.75rem; }
+  .photos button { display: block; width: 100%; margin: 0 0 0.75rem; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .photos img { width: 100%; height: auto; border-radius: 0.75rem; }
+  footer { background: #0f2e1c; color: #eef3ec; text-align: center; padding: 5rem 1.25rem 7rem; overflow-wrap: anywhere; }
+  footer p { margin: 0.25rem 0; }
+  .big { width: 180px; margin: 0 auto 2rem; background: #eef3ec; }
+  .legal { margin-top: 3rem; opacity: 0.7; font-size: 0.9rem; }
+  .a { padding-right: 4.5rem; }
+  header { margin-right: -3.5rem; }
+  @media (max-width: 800px) {
+    .a { padding-right: 2.75rem; }
+    header { margin-right: -2rem; }
+    .rows article, .about { grid-template-columns: 1fr; }
+    .rows article > :global(img) { height: 18rem; order: 0 !important; }
+    nav a:not(.pill) { display: none; }
+  }
+</style>

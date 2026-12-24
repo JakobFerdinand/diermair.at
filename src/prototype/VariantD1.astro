@@ -1,0 +1,110 @@
+---
+// PROTOTYPE D1 "Messlatte": weiß, streng, links ein Maßband als Schieber.
+import { Image } from 'astro:assets';
+import Logo from '../images/Logo.svg';
+import Portrait from '../images/paul.jpeg';
+import UeberMich from '../data/ueber-mich.md';
+import { photo, full, galerie } from './photos';
+import { kontakt } from './kontakt';
+import { etagen, stufen } from './etagen';
+
+const fotos = await Promise.all(
+  galerie.map(async ([name, alt]) => ({ image: photo(name), alt, full: await full(photo(name)) })),
+);
+---
+<div class="d1" data-hoehe>
+  <aside>
+    <output>30 m</output>
+    <div class="band">
+      <input type="range" min="0" max="1000" value="0" aria-label="Höhe wählen" />
+      <i aria-hidden="true"></i>
+      {stufen.map((s) => <button type="button" data-jump={s.key}>{s.ort}</button>)}
+    </div>
+  </aside>
+
+  <main>
+    <section data-stufe-name="wipfel" class="start">
+      <span class="mark" style={`--logo: url('${Logo.src}')`} role="img" aria-label="Diermair Waldbewirtschaftung"></span>
+      <h1>Arbeit auf jeder Höhe.</h1>
+      <p>Vom Wipfel bis zum Waldboden: Forstbewirtschaftung aus Höhnhart.</p>
+      <Image src={photo('IMG_2706')} alt="Waldarbeit am Hang" width={1200} loading="lazy" />
+    </section>
+
+    {etagen.map((e) => (
+      <section data-stufe-name={e.key} class="etage">
+        <div>
+          <span class="ort">{e.ort}</span>
+          <h2>{e.title}</h2>
+          <p>{e.teaser}</p>
+          <a href={`/leistungen/${e.id}`}>Mehr erfahren →</a>
+        </div>
+        <Image src={e.bild} alt="" width={900} loading="lazy" />
+      </section>
+    ))}
+
+    <section class="fotos" aria-label="Fotos">
+      {fotos.map((f) => (
+        <button type="button" data-full={f.full} aria-label={f.alt}>
+          <Image src={f.image} alt="" width={320} height={320} fit="cover" loading="lazy" />
+        </button>
+      ))}
+    </section>
+
+    <section data-stufe-name="wurzeln" class="wurzeln">
+      <span class="ort">Wurzeln</span>
+      <h2>Paul Diermair</h2>
+      <p>Forstwart &amp; Forstwirtschaftsmeister</p>
+      <div class="about">
+        <Image src={Portrait} alt="Paul Diermair" width={560} loading="lazy" />
+        <div><UeberMich /></div>
+      </div>
+      <a class="phone" href={kontakt.tel}>{kontakt.telefon}</a>
+      <p><a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a><br />{kontakt.adresse}</p>
+      <small><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></small>
+    </section>
+  </main>
+</div>
+
+<style>
+  :global(html[data-variant='D1'] body) { background: #fff; color: #0b0b0b; }
+  .d1 { --p: 0; --side: 11rem; font-family: 'Helvetica Neue', Inter, system-ui, sans-serif; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; height: auto; }
+  h1, h2 { font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; margin: 0 0 1.25rem; overflow-wrap: anywhere; }
+  h1 { font-size: clamp(2.6rem, 7vw, 6.5rem); }
+  h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); hyphens: auto; }
+  aside { position: fixed; z-index: 4; inset: 0 auto 0 0; width: var(--side); display: flex; flex-direction: column; padding: 1.5rem 0 5rem 1.25rem; border-right: 1px solid #e6e6e6; background: #fff; }
+  output { font-size: 2.6rem; font-weight: 300; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; line-height: 1; margin-bottom: 1.5rem; white-space: nowrap; }
+  .band { position: relative; flex: 1; background: repeating-linear-gradient(#b9b9b9 0 1px, transparent 1px calc(100% / 30)) left / 0.6rem 100% no-repeat; border-bottom: 1px solid #b9b9b9; }
+  input { position: absolute; left: -0.5rem; top: 0; width: 2.5rem; height: 100%; margin: 0; writing-mode: vertical-lr; opacity: 0; cursor: ns-resize; z-index: 2; touch-action: none; }
+  i { position: absolute; left: 0; top: calc(var(--p) * 100%); width: 2.25rem; height: 3px; background: #e5391a; transform: translateY(-50%); }
+  input:focus-visible + i { box-shadow: 0 0 0 4px rgb(229 57 26 / 0.3); }
+  aside button { position: absolute; left: 3rem; top: calc(var(--at, 0) * 100%); transform: translateY(-50%); z-index: 3; border: 0; background: none; padding: 0.2rem 0; font: 0.9rem 'Helvetica Neue', system-ui, sans-serif; color: #777; cursor: pointer; }
+  aside button[aria-current] { color: #0b0b0b; font-weight: 700; }
+  main { margin-left: var(--side); padding: 0 clamp(1.25rem, 6vw, 6rem); }
+  section[data-stufe-name] { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 3rem 0; }
+  .mark { display: block; width: 120px; aspect-ratio: 1; margin-bottom: 2rem; background: #14532d; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+  .start > p { font-size: 1.2rem; color: #666; margin: 0 0 2rem; }
+  .start > :global(img) { width: 100%; max-height: 45vh; object-fit: cover; }
+  section.etage { display: grid; grid-template-columns: 2fr 3fr; align-content: center; align-items: center; gap: 3rem; border-top: 1px solid #e6e6e6; }
+  .etage > :global(img) { width: 100%; height: min(75vh, 40rem); object-fit: cover; }
+  .ort { display: block; margin-bottom: 0.75rem; color: #e5391a; font-size: 0.9rem; font-weight: 600; }
+  .fotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3rem 0; }
+  .fotos button { padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .fotos :global(img) { width: 100%; }
+  .about { display: grid; grid-template-columns: 2fr 3fr; gap: 3rem; margin: 1rem 0 3rem; }
+  .about :global(p:first-child) { margin-top: 0; }
+  .wurzeln { border-top: 1px solid #e6e6e6; overflow-wrap: anywhere; }
+  .phone { font-size: clamp(2rem, 5vw, 4.5rem); letter-spacing: -0.04em; line-height: 1.1; }
+  @media (max-width: 900px) {
+    .d1 { --side: 3.5rem; }
+    aside { padding-left: 0.6rem; }
+    output { font-size: 1rem; font-weight: 700; }
+    aside button { display: none; }
+    main { padding: 0 1rem; }
+    section.etage, .about { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .etage > :global(img) { height: 45vh; }
+    .fotos { grid-template-columns: repeat(3, 1fr); }
+    .mark { width: 100px; }
+  }
+</style>

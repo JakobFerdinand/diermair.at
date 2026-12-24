@@ -1,24 +1,114 @@
 ---
+// PROTOTYPE: vierzehn Redesigns der Startseite, umschaltbar über ?variant=A|B|D1|D2|D2a|D2b|D2bw|D2bs|D2c|D2d|D3|E|current.
+// Auf diermair.at bleibt immer das aktuelle Design sichtbar. Details: src/prototype/README.md
 import Layout from "../layouts/Layout.astro";
 import Hero from '../components/Hero.astro';
 import Gallery from '../components/Gallery.astro';
 import Leistungen from '../components/Leistungen.astro';
 import UeberMich from '../components/UeberMich.astro';
 import Contact from '../components/Contact.astro';
+import VariantA from '../prototype/VariantA.astro';
+import VariantB from '../prototype/VariantB.astro';
+import VariantD1 from '../prototype/VariantD1.astro';
+import VariantD2 from '../prototype/VariantD2.astro';
+import Abstieg from '../prototype/Abstieg.astro';
+import LeichtUnterseite from '../prototype/LeichtUnterseite.astro';
+import VariantD3 from '../prototype/VariantD3.astro';
+import VariantE from '../prototype/VariantE.astro';
+import Lightbox from '../prototype/Lightbox.astro';
+import PrototypeSwitcher from '../prototype/PrototypeSwitcher.astro';
 ---
 
 <Layout title="Willkommen">
-  <div class="content-wrapper">
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      if (['diermair.at', 'www.diermair.at'].includes(location.hostname)) return;
+      const wanted = new URLSearchParams(location.search).get('variant');
+      root.dataset.prototype = 'on';
+      root.dataset.variant = ['A', 'B', 'D1', 'D2', 'D2a', 'D2b', 'D2bw', 'D2bs', 'D2bl', 'D2bu', 'D2c', 'D2d', 'D3', 'E', 'current'].includes(wanted) ? wanted : 'A';
+    })();
+  </script>
+
+  <div class="content-wrapper" data-proto="current">
     <Hero />
     <Leistungen />
     <UeberMich />
     <Contact />
     <Gallery />
   </div>
+  <div data-proto="A"><VariantA /></div>
+  <div data-proto="B"><VariantB /></div>
+  <div data-proto="D1"><VariantD1 /></div>
+  <div data-proto="D2"><VariantD2 /></div>
+  <div data-proto="D2a"><Abstieg stil="baum" /></div>
+  <div data-proto="D2b"><Abstieg stil="mass" /></div>
+  <div data-proto="D2bw"><Abstieg stil="mass" logo="weiss" /></div>
+  <div data-proto="D2bs"><Abstieg stil="mass" logo="schwarz" /></div>
+  <div data-proto="D2bl"><Abstieg stil="mass" logo="weiss" leicht /></div>
+  <div data-proto="D2bu"><LeichtUnterseite /></div>
+  <div data-proto="D2c"><Abstieg stil="seil" /></div>
+  <div data-proto="D2d"><Abstieg stil="bilder" /></div>
+  <div data-proto="D3"><VariantD3 /></div>
+  <div data-proto="E"><VariantE /></div>
+  <Lightbox />
+  <script>
+    import '../prototype/hoehe';
+  </script>
+  <PrototypeSwitcher />
 </Layout>
 
 <style>
   .content-wrapper > :global(*) + :global(*) {
     margin-top: 5rem;
+  }
+
+  [data-proto]:not([data-proto='current']) {
+    display: none;
+  }
+
+  :global(html[data-variant='A'] body [data-proto='A'][data-proto]),
+  :global(html[data-variant='B'] body [data-proto='B'][data-proto]),
+  :global(html[data-variant='D1'] body [data-proto='D1'][data-proto]),
+  :global(html[data-variant='D2'] body [data-proto='D2'][data-proto]),
+  :global(html[data-variant='D2a'] body [data-proto='D2a'][data-proto]),
+  :global(html[data-variant='D2b'] body [data-proto='D2b'][data-proto]),
+  :global(html[data-variant='D2bw'] body [data-proto='D2bw'][data-proto]),
+  :global(html[data-variant='D2bs'] body [data-proto='D2bs'][data-proto]),
+  :global(html[data-variant='D2bl'] body [data-proto='D2bl'][data-proto]),
+  :global(html[data-variant='D2bu'] body [data-proto='D2bu'][data-proto]),
+  :global(html[data-variant='D2c'] body [data-proto='D2c'][data-proto]),
+  :global(html[data-variant='D2d'] body [data-proto='D2d'][data-proto]),
+  :global(html[data-variant='D3'] body [data-proto='D3'][data-proto]),
+  :global(html[data-variant='E'] body [data-proto='E'][data-proto]) {
+    display: block;
+  }
+
+  /* Die Varianten bringen Kopf, Fuß und Seitenränder selbst mit. */
+  :global(html[data-variant]:not([data-variant='current']) [data-proto='current']),
+  :global(html[data-variant]:not([data-variant='current']) body > nav),
+  :global(html[data-variant]:not([data-variant='current']) body > footer) {
+    display: none;
+  }
+
+  :global(html[data-variant]:not([data-variant='current']) body) {
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+
+  :global(html[data-variant]:not([data-variant='current']) body > main) {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  :global(html) {
+    scroll-behavior: smooth;
+  }
+
+  /* Die Redesigns bringen ihren eigenen Höhenregler als Scrollbar mit. */
+  :global(html[data-variant]:not([data-variant='current'])) {
+    scrollbar-width: none;
   }
 </style>
