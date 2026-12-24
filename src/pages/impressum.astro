@@ -1,24 +1,23 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Subpage from '../layouts/Subpage.astro';
+import { scenes } from '../lib/scenes';
 ---
 
-<Layout title="Impressum">
-    <div class="text-left">
-        <h1>Impressum</h1>
-        <p><strong>Angaben gemäß § 5 E-Commerce-Gesetz (ECG) und § 24 Mediengesetz</strong></p>
+<Subpage title="Impressum" scene={scenes.boden}>
+    <h1>Impressum</h1>
+    <p><strong>Angaben gemäß § 5 E-Commerce-Gesetz (ECG) und § 24 Mediengesetz</strong></p>
 
-        <p><strong>Name:</strong><br />Paul Diermair</p>
+    <p><strong>Name:</strong><br />Paul Diermair</p>
 
-        <p><strong>Gewerbeberechtigung:</strong><br />Holzschlägerung, -bringung und -zerkleinerung (freies Gewerbe)</p>
+    <p><strong>Gewerbeberechtigung:</strong><br />Holzschlägerung, -bringung und -zerkleinerung (freies Gewerbe)</p>
 
-        <p><strong>Standort des Unternehmens:</strong><br />Höhnhart 87<br />5251 Höhnhart<br />Österreich</p>
+    <p><strong>Standort des Unternehmens:</strong><br />Höhnhart 87<br />5251 Höhnhart<br />Österreich</p>
 
-        <p><strong>Kontakt:</strong><br />📞 Telefon: +43 676 / 6331513<br />📧 E-Mail: <a href="mailto:diermair.waldbewirtschaftung@gmail.com">diermair.waldbewirtschaftung@gmail.com</a></p>
+    <p><strong>Kontakt:</strong><br />📞 Telefon: +43 676 / 6331513<br />📧 E-Mail: <a href="mailto:paul@diermair.at">paul@<wbr />diermair.at</a></p>
 
-        <p><strong>GISA-Zahl:</strong><br />37137632</p>
+    <p><strong>GISA-Zahl:</strong><br />37137632</p>
 
-        <p><strong>Zuständige Behörde gemäß ECG:</strong><br />Bezirkshauptmannschaft Braunau</p>
+    <p><strong>Zuständige Behörde gemäß ECG:</strong><br />Bezirkshauptmannschaft Braunau</p>
 
-        <p><strong>Mitglied bei:</strong><br />Wirtschaftskammer Oberösterreich, Sparte Gewerbe und Handwerk</p>
-    </div>
-</Layout>
+    <p><strong>Mitglied bei:</strong><br />Wirtschaftskammer Oberösterreich, Sparte Gewerbe und Handwerk</p>
+</Subpage>

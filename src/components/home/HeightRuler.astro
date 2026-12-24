@@ -1,0 +1,140 @@
+---
+interface Props {
+  stops: { key: string; ort: string }[];
+}
+const { stops } = Astro.props;
+---
+{/* Shown by scripts/ruler.ts: without JavaScript the control would do nothing. */}
+<aside class="ruler" hidden>
+  <output>30 m</output>
+  <div class="track">
+    <input type="range" min="0" max="1000" value="0" aria-label="Höhe wählen" aria-orientation="vertical" />
+    <i aria-hidden="true"></i>
+    {stops.map((stop) => <button type="button" data-jump={stop.key}><span>{stop.ort}</span></button>)}
+  </div>
+</aside>
+
+<script>
+  import '../../scripts/ruler';
+</script>
+
+<style>
+  .ruler {
+    position: fixed;
+    z-index: 3;
+    top: 10rem;
+    bottom: 1.5rem;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: 9rem;
+    padding-left: 1rem;
+  }
+
+  .ruler[hidden] {
+    display: none;
+  }
+
+  output {
+    position: fixed;
+    right: clamp(1rem, 4vw, 3rem);
+    bottom: 4.5rem;
+    font-size: clamp(3rem, 11vw, 10rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 200;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 2px 20px rgb(0 0 0 / 0.4);
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  /* The closing section needs the corner. */
+  .ruler:global([data-at='wurzeln']) output {
+    opacity: 0;
+  }
+
+  /* One tick per metre, a long one every five. */
+  .track {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-bottom: 1px solid #fff;
+    background:
+      repeating-linear-gradient(rgb(255 255 255 / 0.85) 0 1px, transparent 1px calc(100% / 30)) left / 0.75rem 100% no-repeat,
+      repeating-linear-gradient(#fff 0 2px, transparent 2px calc(100% / 6)) left / 1.5rem 100% no-repeat;
+  }
+
+  input {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 1rem;
+    width: 2.75rem;
+    height: 100%;
+    margin: 0;
+    translate: -50% 0;
+    writing-mode: vertical-lr;
+    opacity: 0;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  /* The red marker. */
+  i {
+    position: absolute;
+    top: calc(var(--progress, 0) * 100%);
+    left: 0;
+    width: 2.5rem;
+    height: 3px;
+    translate: 0 -50%;
+    background: #ff5a36;
+    box-shadow: 0 0 8px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+  }
+
+  input:focus-visible ~ i {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  button {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--at, 0) * 100%);
+    left: 3rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    translate: 0 -50%;
+    background: none;
+    color: #fff;
+    font: 600 0.85rem Inter, system-ui, sans-serif;
+    text-shadow: 0 1px 6px #000;
+    white-space: nowrap;
+    opacity: 0.6;
+    cursor: pointer;
+  }
+
+  /* The current mark lies under the marker and must not block dragging. */
+  button[aria-current] {
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  @media (max-width: 800px) {
+    .ruler {
+      width: 2.5rem;
+      padding-left: 0.25rem;
+    }
+
+    output {
+      right: 1rem;
+    }
+
+    button {
+      display: none;
+    }
+  }
+</style>

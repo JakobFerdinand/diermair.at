@@ -1,12 +1,7 @@
 :root {
-  --green-color: #14532d;
-  --gray-bg: #e5e7eb;
-}
-
-html,
-body {
-  margin: 0;
-  height: 100%;
+  /* How far the photos reach past the top and bottom edge, under the iOS bars. */
+  --over: 140px;
+  --tint: #335170;
 }
 
 *,
@@ -15,57 +10,63 @@ body {
   box-sizing: border-box;
 }
 
+html {
+  background-color: var(--tint);
+  /* Keeps anchor targets and focused controls below the logo, where content is visible. */
+  scroll-padding-top: 11rem;
+}
+
 body {
-  display: flex;
-  flex-direction: column;
+  margin: 0;
   min-height: 100vh;
-  padding: 1rem;
-  box-sizing: border-box;
-  font-family: sans-serif;
-  color: var(--green-color);
-  background-color: var(--gray-bg);
-  fill: var(--green-color);
+  background-color: var(--tint);
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.55;
 }
 
-.mt-auto {
-  margin-top: auto;
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.margin-right-small {
-  margin-right: 0.5rem;
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
-  .text-left {
-    text-align: left;
-  }
-
-/* Utility class for screen reader only content */
-  .sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(1px, 1px, 1px, 1px) !important;
-  clip-path: inset(50%) !important;
-  border: 0 !important;
-  white-space: nowrap !important;
+h1,
+h2,
+h3 {
+  margin: 0 0 1rem;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-/* Generic card design */
-.card {
-  background: #fff;
-  border-radius: 1rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  padding: 2rem;
-  text-align: center;
-  opacity: 0;
-  transform: translateY(1rem);
-  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+h1,
+h2 {
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
 
-.card.show {
-  opacity: 1;
-  transform: translateY(0);
+p,
+li {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Root of a page: holds the sticky photo stage and the content scrolling over it. */
+/* At least as tall as the stage's lower overshoot, so short pages get no stray scroll area. No
+   overflow clipping here: it would cut the photo off above the top edge, under the iOS clock. */
+.scene {
+  position: relative;
+  min-height: calc(100vh + var(--over));
+  min-height: calc(100lvh + var(--over));
 }
