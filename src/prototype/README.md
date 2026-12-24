@@ -13,6 +13,7 @@ pinke Leiste unten (auch mit den Pfeiltasten). Start: `pnpm dev`.
 | `D2` Abstieg | Höhenschieber, bildschirmfüllende Fotos blenden über |
 | `D2a` Baum | Idee von D2 mit eigenem Regler |
 | `D2b` Maßband | Idee von D2 mit eigenem Regler |
+| `D2bw` / `D2bs` | D2b mit großem Logo ohne Kachel in Weiß bzw. in Schwarz |
 | `D2c` Kletterseil | Idee von D2 mit eigenem Regler |
 | `D2d` Bildleiste | Idee von D2 mit eigenem Regler |
 | `D3` Baumriss | Höhenschieber an einer Baumzeichnung |
