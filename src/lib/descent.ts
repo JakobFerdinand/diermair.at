@@ -33,10 +33,10 @@ export function metres(progress: number): number {
 
 /** New scroll progress for a key pressed on the height control, or null if the key is not ours. */
 export function progressForKey(key: string, progress: number): number | null {
-  const down: Record<string, number> = {
+  const metresDown: Record<string, number> = {
     ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 5, PageUp: -5, Home: -HEIGHT, End: HEIGHT,
   };
-  const step = down[key];
+  const step = metresDown[key];
   return step === undefined ? null : clamp(progress + step / HEIGHT);
 }
 
@@ -45,4 +45,9 @@ export const FADE_DISTANCE = 72;
 /** 1 = fully visible, 0 = hidden because the element reached `edge`. */
 export function visibilityBelow(top: number, edge: number): number {
   return clamp((top - edge) / FADE_DISTANCE);
+}
+
+/** Size of the header logo relative to its full size. SiteHeader.astro's keyframes end at the same value. */
+export function logoScale(scrollY: number): number {
+  return 1 - 0.394 * clamp(scrollY / 240);
 }

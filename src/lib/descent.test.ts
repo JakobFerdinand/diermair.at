@@ -47,3 +47,10 @@ test('text fades over 72 px and is gone at the edge under the logo', () => {
   assert.equal(descent.visibilityBelow(150, 150), 0);
   assert.equal(descent.visibilityBelow(-20, 150), 0);
 });
+
+test('the logo shrinks from 132 px to 80 px over the first 240 px of scrolling', () => {
+  assert.equal(Math.round(132 * descent.logoScale(0)), 132);
+  assert.equal(Math.round(132 * descent.logoScale(120)), 106);
+  assert.equal(Math.round(132 * descent.logoScale(240)), 80);
+  assert.equal(Math.round(132 * descent.logoScale(5000)), 80);
+});

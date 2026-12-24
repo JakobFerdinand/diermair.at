@@ -64,10 +64,12 @@ li {
 }
 
 /* Root of a page: holds the sticky photo stage and the content scrolling over it. */
+/* At least as tall as the stage's lower overshoot, so short pages get no stray scroll area. No
+   overflow clipping here: it would cut the photo off above the top edge, under the iOS clock. */
 .scene {
   position: relative;
-  min-height: 100vh;
-  overflow: clip;
+  min-height: calc(100vh + var(--over));
+  min-height: calc(100lvh + var(--over));
 }
 
 .sheet {

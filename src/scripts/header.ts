@@ -2,20 +2,22 @@
 // the status bar, where a fixed gradient does not reliably reach.
 //   data-fade       element fades as a whole
 //   data-fade-mask  tall block (white sheet) is cut off softly from the top
-import { FADE_DISTANCE, visibilityBelow } from '../lib/descent';
+import { FADE_DISTANCE, logoScale, visibilityBelow } from '../lib/descent';
 
 const logo = document.querySelector<HTMLElement>('.site-header .logo')!;
 const faded = [...document.querySelectorAll<HTMLElement>('[data-fade]')];
 const masked = [...document.querySelectorAll<HTMLElement>('[data-fade-mask]')];
 
-const needsShrinkFallback =
-  !CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)') &&
-  !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const needsShrinkFallback = !CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)');
 
 const update = () => {
-  if (needsShrinkFallback) logo.style.scale = String(1 - 0.394 * Math.min(1, scrollY / 240));
+  // Not measured from the scaled logo: during a fast jump the scroll event runs before the
+  // scroll-driven animation has caught up, and the stale size would stick.
+  const scale = reducedMotion.matches ? 1 : logoScale(scrollY);
+  if (needsShrinkFallback) logo.style.scale = String(scale);
   // From the lower edge of the logo upwards everything is invisible.
-  const edge = logo.getBoundingClientRect().bottom;
+  const edge = logo.parentElement!.getBoundingClientRect().top + logo.offsetTop + logo.offsetHeight * scale;
   const fadedTops = faded.map((el) => el.getBoundingClientRect().top);
   const maskedTops = masked.map((el) => el.getBoundingClientRect().top);
 
