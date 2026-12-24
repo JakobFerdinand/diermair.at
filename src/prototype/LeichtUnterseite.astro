@@ -1,0 +1,79 @@
+---
+// PROTOTYPE D2bu: leichte Unterseite am Beispiel "Beratung". Keine Karte, keine Knöpfe:
+// Text direkt auf dem abgedunkelten Foto, feine Linien.
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import { Phone } from '@lucide/astro';
+import Logo from '../images/Logo.svg';
+import { photo } from './photos';
+import { kontakt } from './kontakt';
+
+const eintrag = await getEntry('leistungen', 'beratung');
+const { Content } = await render(eintrag!);
+---
+<div class="lu">
+  <div class="stage" aria-hidden="true">
+    <Image src={photo('IMG_9679')} alt="" width={1400} widths={[800, 1400, 2000]} sizes="100vw" loading="lazy" />
+  </div>
+  <header>
+    <a href="?variant=D2bl" class="mark" style={`--logo: url('${Logo.src}')`} aria-label="Zur Startseite"></a>
+    <a href={kontakt.tel} class="tel" aria-label="Anrufen"><Phone size={18} aria-hidden="true" /></a>
+  </header>
+  <article>
+    <a class="back" href="?variant=D2bl">← Übersicht</a>
+    <h1>{eintrag!.data.title}</h1>
+    <div class="copy"><Content /></div>
+    <a class="zeile" href={`mailto:${kontakt.mail}?subject=Anfrage%20${eintrag!.data.title}`}><span>Jetzt anfragen</span><span aria-hidden="true">→</span></a>
+    <a class="zeile" href={kontakt.tel}><span>{kontakt.telefon}</span><span aria-hidden="true">→</span></a>
+    <small><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></small>
+  </article>
+</div>
+
+<script>
+  // Seitenfarbe für den Bereich um die iPhone-Uhr, nur solange diese Variante sichtbar ist.
+  const root = document.documentElement;
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = '#161b15';
+  const apply = () => {
+    const on = root.dataset.variant === 'D2bu';
+    if (on) {
+      document.head.append(meta);
+      root.style.background = document.body.style.background = meta.content;
+    } else if (meta.isConnected) {
+      meta.remove();
+      root.style.background = document.body.style.background = '';
+    }
+  };
+  new MutationObserver(apply).observe(root, { attributeFilter: ['data-variant'] });
+  apply();
+
+  // Text verblasst, bevor er unter die iPhone-Uhr läuft.
+  const teile = document.querySelectorAll<HTMLElement>('.lu article > :not(.copy), .lu .copy > *');
+  const fade = () => {
+    for (const el of teile) {
+      const sichtbar = (el.getBoundingClientRect().top - 8) / 64;
+      el.style.opacity = sichtbar >= 1 ? '' : String(Math.max(0, sichtbar));
+    }
+  };
+  addEventListener('scroll', fade, { passive: true });
+</script>
+
+<style>
+  .lu { font-family: Inter, system-ui, sans-serif; --over: 140px; --tint: #161b15; position: relative; min-height: 100vh; color: #fff; background: var(--tint); }
+  .stage { position: sticky; top: calc(-1 * var(--over)); height: calc(100vh + 2 * var(--over)); height: calc(100lvh + 2 * var(--over)); margin-top: calc(-1 * var(--over)); margin-bottom: calc(-100vh - var(--over)); margin-bottom: calc(-100lvh - var(--over)); }
+  .stage :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--tint) var(--over), rgb(14 18 13 / 0.45) calc(var(--over) + 9rem), rgb(14 18 13 / 0.84) calc(var(--over) + 22rem)); }
+  header { position: absolute; z-index: 2; top: 0.75rem; left: 1rem; right: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+  .mark { width: 76px; aspect-ratio: 1; background: #fff; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+  .tel { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.3); color: #fff; }
+  article { position: relative; z-index: 1; max-width: 40rem; margin: 0 auto; padding: 15rem 1.5rem 7rem; }
+  .back { display: inline-block; padding: 0.75rem 0; color: rgb(255 255 255 / 0.75); font-size: 0.95rem; text-decoration: none; }
+  h1 { margin: 0 0 1.25rem; font-size: clamp(2.4rem, 8vw, 3.5rem); font-weight: 300; letter-spacing: -0.03em; }
+  .copy :global(p) { max-width: none; margin: 0 0 1.1rem; font-size: 1.05rem; line-height: 1.65; color: rgb(255 255 255 / 0.9); }
+  .zeile { display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid rgb(255 255 255 / 0.22); color: #fff; text-decoration: none; font-size: 1.05rem; }
+  .zeile:first-of-type { margin-top: 1.5rem; }
+  .zeile:last-of-type { border-bottom: 1px solid rgb(255 255 255 / 0.22); }
+  small { display: block; margin-top: 1.5rem; color: rgb(255 255 255 / 0.6); }
+  small a { color: inherit; }
+</style>
