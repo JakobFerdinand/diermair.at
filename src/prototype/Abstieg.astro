@@ -123,22 +123,23 @@ const fotos = await Promise.all(
   if (root) {
     const meta = document.createElement('meta');
     meta.name = 'theme-color';
-    // Eine feste Farbe für alle Fotos, damit oben nie etwas umspringt.
-    const apply = () => {
-      const tint = document.documentElement.dataset.variant === 'D2b'
-        ? getComputedStyle(root).getPropertyValue('--tint').trim()
-        : '';
-      if (tint) {
-        meta.content = tint;
-        document.head.append(meta);
+    // Wo der Browser kein Foto bis unter die Uhr zeichnet (Seitenanfang, ältere Versionen),
+    // zeigt er die Seitenfarbe. Sie folgt stufenlos dem oberen Rand des sichtbaren Fotos.
+    const colors: Record<string, number[]> = {
+      wipfel: [51, 81, 112], krone: [73, 81, 74], stamm: [41, 47, 28],
+      jungwuchs: [98, 103, 107], boden: [63, 59, 54], wurzeln: [76, 81, 69],
+    };
+    const paint = (rgb: number[] | null) => {
+      const hex = rgb ? '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('') : '';
+      if (hex) {
+        meta.content = hex;
+        if (!meta.isConnected) document.head.append(meta);
       } else {
         meta.remove();
       }
-      document.documentElement.style.background = tint;
-      document.body.style.background = tint;
+      document.documentElement.style.background = hex;
+      document.body.style.background = hex;
     };
-    new MutationObserver(apply).observe(document.documentElement, { attributeFilter: ['data-variant'] });
-    apply();
 
     // Jedes Foto blendet genau so weit ein, wie sein Abschnitt hereingescrollt ist.
     const sections = [...root.querySelectorAll<HTMLElement>('[data-stufe-name]')];
@@ -146,18 +147,26 @@ const fotos = await Promise.all(
       root.querySelector<HTMLElement>(`[data-bild="${section.dataset.stufeName}"]`),
     );
     const blend = () => {
+      if (document.documentElement.dataset.variant !== 'D2b') return paint(null);
+      let color = colors.wipfel!;
       sections.forEach((section, i) => {
         // Beginnt, wenn der Abschnitt bei 75 % der Höhe steht, und ist bei 20 % fertig.
         const t = i === 0
           ? 1
           : Math.min(1, Math.max(0, (innerHeight * 0.75 - section.getBoundingClientRect().top) / (innerHeight * 0.55)));
+        const weight = t * t * (3 - 2 * t);
         const layer = layers[i];
-        if (layer) layer.style.opacity = String(t * t * (3 - 2 * t));
+        if (layer) layer.style.opacity = String(weight);
+        const next = colors[section.dataset.stufeName!]!;
+        color = color.map((v, c) => v + (next[c]! - v) * weight);
       });
+      paint(color);
     };
     addEventListener('scroll', blend, { passive: true });
     addEventListener('resize', blend);
     new ResizeObserver(blend).observe(root);
+    new MutationObserver(blend).observe(document.documentElement, { attributeFilter: ['data-variant'] });
+    blend();
 
     // Text verblasst, bevor er Logo und Uhr erreicht. iOS lässt Seiteninhalt bis unter die
     // Statusleiste scrollen, wohin ein fixierter Verlauf nicht zuverlässig reicht.
@@ -272,14 +281,15 @@ const fotos = await Promise.all(
   .mass[data-stufe='wurzeln'] output { opacity: 0; }
 
   /* Lesbarkeit: weiche Verläufe nur dort, wo Text und Maßband liegen. */
-  .mass .stage div::after { background: linear-gradient(to top, rgb(6 14 9 / 0.86) 0%, rgb(6 14 9 / 0.62) 32%, rgb(6 14 9 / 0.18) 62%, transparent 80%), linear-gradient(to right, rgb(6 14 9 / 0.5), transparent 60%), linear-gradient(to bottom, rgb(6 14 9 / 0.35), transparent 18%); }
+  .mass .stage div::after { background: linear-gradient(to top, rgb(6 14 9 / 0.86) var(--over), rgb(6 14 9 / 0.62) calc(var(--over) + 30%), rgb(6 14 9 / 0.18) calc(var(--over) + 56%), transparent calc(var(--over) + 70%)), linear-gradient(to right, rgb(6 14 9 / 0.5), transparent 60%), linear-gradient(to bottom, rgb(6 14 9 / 0.4) var(--over), transparent calc(var(--over) + 140px)); }
   .mass section:not(.wurzeln) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 28px rgb(0 0 0 / 0.45); }
   .mass section:not(.wurzeln) p { font-weight: 500; }
   .mass .more { text-shadow: none; }
 
-  /* Kein schwarzer Balken um die iPhone-Uhr: ein festes Waldgrün, das weich ins Foto ausläuft. */
-  .ab.mass { --tint: #232d1f; }
-  .ab.mass::before { content: ''; position: fixed; z-index: 3; top: 0; right: 0; left: 0; height: calc(6.5rem + env(safe-area-inset-top)); background: linear-gradient(var(--tint) 0, var(--tint) env(safe-area-inset-top), color-mix(in srgb, var(--tint) 85%, transparent) 55%, transparent); pointer-events: none; }
+  /* iOS zeichnet unter Uhr und Adressleiste nur scrollenden Inhalt, nichts Fixiertes. Die Fotos
+     sind deshalb "sticky" statt "fixed" und ragen oben und unten um --over über den Rand. */
+  .ab.mass { --over: 140px; }
+  .ab.mass .stage { position: sticky; top: calc(-1 * var(--over)); height: calc(100vh + 2 * var(--over)); height: calc(100lvh + 2 * var(--over)); margin-top: calc(-1 * var(--over)); margin-bottom: calc(-100vh - var(--over)); margin-bottom: calc(-100lvh - var(--over)); }
 
   /* Die Überblendung steuert das Skript direkt über die Scrollposition, ohne Zeitanimation. */
   .ab.mass[data-stufe] .stage div[data-bild] { transition: none; }
