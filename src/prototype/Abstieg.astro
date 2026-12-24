@@ -139,6 +139,7 @@ const fotos = await Promise.all(
       }
       document.documentElement.style.background = hex;
       document.body.style.background = hex;
+      root.style.setProperty('--tint', hex || 'transparent');
     };
 
     // Jedes Foto blendet genau so weit ein, wie sein Abschnitt hereingescrollt ist.
@@ -290,6 +291,10 @@ const fotos = await Promise.all(
      sind deshalb "sticky" statt "fixed" und ragen oben und unten um --over über den Rand. */
   .ab.mass { --over: 140px; }
   .ab.mass .stage { position: sticky; top: calc(-1 * var(--over)); height: calc(100vh + 2 * var(--over)); height: calc(100lvh + 2 * var(--over)); margin-top: calc(-1 * var(--over)); margin-bottom: calc(-100vh - var(--over)); margin-bottom: calc(-100lvh - var(--over)); }
+
+  /* Weicher Übergang zur Farbfläche um die Uhr: oberhalb des Randes deckend, darunter ins Foto
+     auslaufend. Liegt in der scrollenden Bühne, sieht also mit und ohne Foto dahinter gleich aus. */
+  .ab.mass .stage::after { content: ''; position: absolute; z-index: 2; top: 0; right: 0; left: 0; height: calc(var(--over) + 7rem); background: linear-gradient(var(--tint, #335170) var(--over), color-mix(in srgb, var(--tint, #335170) 72%, transparent) calc(var(--over) + 2rem), color-mix(in srgb, var(--tint, #335170) 28%, transparent) calc(var(--over) + 4.5rem), transparent); }
 
   /* Die Überblendung steuert das Skript direkt über die Scrollposition, ohne Zeitanimation. */
   .ab.mass[data-stufe] .stage div[data-bild] { transition: none; }
