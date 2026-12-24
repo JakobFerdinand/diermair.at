@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import Portrait from '../../images/paul.jpeg';
+import UeberMich from '../../data/ueber-mich.md';
+import { fullSize, photo } from '../../lib/photos';
+import { kontakt } from '../../data/kontakt';
+
+const reel: [name: string, alt: string][] = [
+  ['IMG_1596', 'Blick aus der Baumkrone auf Kranwagen und Haus'],
+  ['image00010', 'Luftaufnahme einer bearbeiteten Waldfläche'],
+  ['IMG_1663', 'Motorsäge auf frisch geschnittenem Stamm'],
+  ['image00005', 'Baumabtragung mit Kran bei Nacht'],
+  ['IMG_2637', 'Holzarbeiten am Steilhang mit Bergblick'],
+  ['image00017', 'Arbeit mit Seilsicherung in der Baumkrone'],
+  ['IMG_9675', 'Zuwachsbohrer an einem Stamm'],
+  ['image00025', 'Fällschnitt an einem mächtigen alten Baum'],
+  ['IMG_1965', 'Winterlicher Wald mit Motorsäge im Morgenlicht'],
+  ['image00006', 'Baumpfleger im Gegenlicht'],
+  ['IMG_2411', 'Gefällte Stämme mit Motorsäge'],
+  ['image00021', 'Harvester und Forstwirt im Bestand'],
+];
+const photos = await Promise.all(
+  reel.map(async ([name, alt]) => ({ alt, image: photo(name), full: (await fullSize(photo(name))).src })),
+);
+const [mailUser, mailHost] = kontakt.mail.split('@');
+---
+<div class="column" data-fade-mask>
+  <div class="about" id="ueber-mich">
+    <Image class="portrait" src={Portrait} alt="Paul Diermair" width={96} densities={[2, 3]} loading="lazy" />
+    <div>
+      <h2>Paul Diermair</h2>
+      <p><strong>Forstwart &amp; Forstwirtschaftsmeister</strong></p>
+      <UeberMich />
+    </div>
+  </div>
+  <div id="gallery">
+  <ul class="reel" aria-label="Einblicke in meine Arbeit">
+    {photos.map((p) => (
+      <li>
+        <a href={p.full} data-full aria-label={p.alt}>
+          <Image src={p.image} alt="" width={144} height={180} densities={[1, 2, 3]} fit="cover" loading="lazy" />
+        </a>
+      </li>
+    ))}
+  </ul>
+  </div>
+  <footer id="contact">
+    <address>
+      <a class="phone" href={kontakt.tel}>{kontakt.telefon}</a>
+      <a class="mail" href={`mailto:${kontakt.mail}`}>{mailUser}@<wbr />{mailHost}</a>
+      <span>{kontakt.adresse}</span>
+    </address>
+    <small><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></small>
+  </footer>
+</div>
+
+<style>
+  .column {
+    width: 100%;
+    min-width: 0;
+    max-width: 40rem;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .about > :global(.portrait) {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 15%;
+  }
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(2.2rem, 8vw, 3rem);
+    font-weight: 300;
+  }
+
+  .about :global(p) {
+    margin: 0 0 1rem;
+    color: rgb(255 255 255 / 0.9);
+    line-height: 1.65;
+  }
+
+  .about :global(strong) {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .reel {
+    display: flex;
+    gap: 2px;
+    margin: 2rem -1.25rem 2rem 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  li {
+    flex: 0 0 9rem;
+    scroll-snap-align: start;
+  }
+
+  .reel a {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .reel a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .reel :global(img) {
+    width: 100%;
+  }
+
+  /* Contact as hairline rows. */
+  address {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+    font-style: normal;
+  }
+
+  address > * {
+    padding: 1.1rem 0;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+
+  address > :last-child {
+    border-bottom: 1px solid rgb(255 255 255 / 0.22);
+  }
+
+  .phone {
+    font-size: 2rem;
+    font-weight: 300;
+  }
+
+  /* One line on a 390px screen. */
+  .mail {
+    font-size: min(1.05rem, 3.9vw);
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  /* Comfortable tap targets for the legal links. */
+  small a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+</style>

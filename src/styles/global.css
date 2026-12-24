@@ -1,5 +1,4 @@
 :root {
-  --green-color: #14532d;
   /* How far the photos reach past the top and bottom edge, under the iOS bars. */
   --over: 140px;
   --tint: #335170;
@@ -70,14 +69,4 @@ li {
   position: relative;
   min-height: calc(100vh + var(--over));
   min-height: calc(100lvh + var(--over));
-}
-
-.sheet {
-  width: 100%;
-  min-width: 0;
-  padding: clamp(1.25rem, 4vw, 3rem);
-  border-radius: 1.5rem;
-  background: #fff;
-  color: #111;
-  text-shadow: none;
 }

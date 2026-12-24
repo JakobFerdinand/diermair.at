@@ -1,95 +1,175 @@
 ---
-import { ArrowLeft } from '@lucide/astro';
+// Subpages: no cards and no buttons. Text stands on the darkened photo, separated by fine lines.
+import { Phone } from '@lucide/astro';
 import Layout from './Layout.astro';
 import PhotoStage from '../components/PhotoStage.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import Logo from '../images/Logo.svg';
+import { kontakt } from '../data/kontakt';
 import type { Scene } from '../lib/scenes';
 
 interface Props {
   title: string;
   scene: Scene;
   back?: { href: string; label: string };
+  /** Offer the inquiry row above the phone number. */
+  inquiry?: boolean;
 }
-const { title, scene, back = { href: '/', label: 'Zurück zur Startseite' } } = Astro.props;
+const { title, scene, back = { href: '/', label: 'Übersicht' }, inquiry } = Astro.props;
+const tint = '#161b15';
 ---
-<Layout title={title} themeColor={scene.colour}>
+<Layout title={title} themeColor={tint}>
   <div class="scene">
-    <PhotoStage scenes={[scene]} />
-    <SiteHeader />
+    <PhotoStage scenes={[scene]} dimmed />
     <main>
-      <div class="sheet" data-fade-mask>
-        <a class="back" href={back.href}><ArrowLeft size={18} aria-hidden="true" />{back.label}</a>
+      <header>
+        <a class="mark" href="/" style={`--logo: url('${Logo.src}')`} aria-label="Diermair Waldbewirtschaftung – zur Startseite"></a>
+        <a class="call" href={kontakt.tel} aria-label="Anrufen"><Phone size={18} aria-hidden="true" /></a>
+      </header>
+      <div class="column" data-fade-mask>
+        <a class="back" href={back.href}><span aria-hidden="true">←</span> {back.label}</a>
         <div class="prose">
           <slot />
         </div>
-        <hr />
-        <SiteFooter />
+        <nav class="rows" aria-label="Kontakt">
+          {inquiry && <a href="/#contact"><span>Jetzt anfragen</span><span aria-hidden="true">→</span></a>}
+          <a href={kontakt.tel}><span>{kontakt.telefon}</span><span aria-hidden="true">→</span></a>
+        </nav>
+        <small><a href="/impressum">Impressum</a> · <a href="/datenschutzerklaerung">Datenschutzerklärung</a></small>
       </div>
     </main>
   </div>
 </Layout>
 
+<script>
+  import '../scripts/subpage';
+</script>
+
 <style>
   main {
     position: relative;
     z-index: 1;
-    display: flex;
-    justify-content: center;
-    /* The sheet starts below the zone in which content fades out under the logo. */
-    padding: 14rem 0.75rem 6rem;
   }
 
-  .sheet {
-    max-width: 46rem;
+  header {
+    position: absolute;
+    z-index: 1;
+    top: 0.75rem;
+    right: 0.75rem;
+    left: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .mark {
+    display: block;
+    width: 76px;
+    aspect-ratio: 1;
+    background: #fff;
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+
+  .call {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 50%;
+    background: rgb(10 20 14 / 0.3);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .column {
+    max-width: 43rem;
+    margin: 0 auto;
+    padding: 15rem 1.5rem 7rem;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
   }
 
   .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    margin-bottom: 1.5rem;
-    padding: 0.5rem 1.25rem;
-    border-radius: 99px;
-    background: var(--green-color);
+    display: inline-block;
+    padding: 0.75rem 0;
+    color: rgb(255 255 255 / 0.8);
+    font-size: 0.95rem;
+  }
+
+  .prose {
+    color: rgb(255 255 255 / 0.92);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    overflow-wrap: break-word;
+  }
+
+  .prose :global(h1) {
+    margin: 0 0 1.25rem;
+    color: #fff;
+    font-size: clamp(2rem, 8.5vw, 3.5rem);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    hyphens: auto;
+  }
+
+  .prose :global(h2) {
+    margin: 2.75rem 0 1rem;
+    color: #fff;
+    font-size: clamp(1.4rem, 5vw, 1.75rem);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .prose :global(h3) {
+    margin: 1.75rem 0 0.5rem;
+    color: #fff;
+    font-size: 1.05rem;
+  }
+
+  .prose :global(p),
+  .prose :global(ul) {
+    margin: 0 0 1.1rem;
+  }
+
+  .prose :global(ul) {
+    padding-left: 1.25rem;
+  }
+
+  .prose :global(strong) {
     color: #fff;
     font-weight: 600;
   }
 
-  .prose {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    overflow-wrap: break-word;
-    hyphens: auto;
-  }
-
-  .prose :global(h1) {
-    font-size: clamp(1.9rem, 6vw, 3rem);
-    line-height: 1.05;
-    overflow-wrap: break-word;
-  }
-
-  .prose :global(h2) {
-    margin-top: 2.5rem;
-    font-size: clamp(1.35rem, 4vw, 1.8rem);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-
-  .prose :global(h3) {
-    margin-top: 1.75rem;
-    font-size: 1.15rem;
-  }
-
   .prose :global(:is(p, li) a) {
-    color: var(--green-color);
     text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  hr {
-    margin: 2.5rem 0 2rem;
-    border: 0;
-    border-top: 1px solid #ddd;
+  .rows {
+    margin-top: 2rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.22);
+    font-size: 1.05rem;
+  }
+
+  .rows a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+
+  small {
+    display: block;
+    margin-top: 1.5rem;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  small a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    text-decoration: underline;
   }
 </style>

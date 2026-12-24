@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import PhotoStage from '../components/PhotoStage.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import HeightRuler from '../components/home/HeightRuler.astro';
-import AboutSheet from '../components/home/AboutSheet.astro';
+import AboutSection from '../components/home/AboutSection.astro';
 import Lightbox from '../components/home/Lightbox.astro';
 import { scenes, serviceLevels } from '../lib/scenes';
 
@@ -43,7 +43,7 @@ const stops = [
       ))}
 
       <section data-level="wurzeln" class="roots">
-        <AboutSheet />
+        <AboutSection />
       </section>
     </main>
   </div>
@@ -121,9 +121,10 @@ const stops = [
     white-space: nowrap;
   }
 
+  /* Indented past the ruler and its labels; the photo strip runs out at the right edge. */
   .roots {
-    justify-content: flex-start;
-    text-shadow: none;
+    justify-content: center;
+    padding-right: 1.25rem;
   }
 
   @media (max-width: 800px) {
@@ -132,7 +133,8 @@ const stops = [
     }
 
     .roots {
-      padding-right: 0.75rem;
+      padding-right: 1.25rem;
+      padding-left: 4.25rem;
     }
   }
 </style>

@@ -54,3 +54,10 @@ test('the logo shrinks from 132 px to 80 px over the first 240 px of scrolling',
   assert.equal(Math.round(132 * descent.logoScale(240)), 80);
   assert.equal(Math.round(132 * descent.logoScale(5000)), 80);
 });
+
+test('a tall block is masked softly from the top once it gets near the edge', () => {
+  assert.equal(descent.fadeMask(-72), '');
+  assert.equal(descent.fadeMask(-500), '');
+  assert.equal(descent.fadeMask(100), 'linear-gradient(transparent 100px, #000 172px)');
+  assert.equal(descent.fadeMask(-24), 'linear-gradient(transparent -24px, #000 48px)');
+});

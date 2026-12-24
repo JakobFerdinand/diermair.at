@@ -3,7 +3,7 @@ import Subpage from '../layouts/Subpage.astro';
 import { scenes } from '../lib/scenes';
 ---
 
-<Subpage title="404" scene={scenes.wipfel}>
+<Subpage title="404" scene={scenes.wipfel} back={{ href: '/', label: 'Zurück zur Startseite' }}>
   <h1>404 - Seite nicht gefunden</h1>
   <p>Vielleicht bist du im Wald falsch abgebogen.</p>
   <p>Hier gibt's nur Bäume, aber keine Seite.</p>

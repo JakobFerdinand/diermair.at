@@ -51,3 +51,8 @@ export function visibilityBelow(top: number, edge: number): number {
 export function logoScale(scrollY: number): number {
   return 1 - 0.394 * clamp(scrollY / 240);
 }
+
+/** CSS mask for a block whose top lies `cut` px above the edge; empty while it is still far below. */
+export function fadeMask(cut: number): string {
+  return cut > -FADE_DISTANCE ? `linear-gradient(transparent ${cut}px, #000 ${cut + FADE_DISTANCE}px)` : '';
+}

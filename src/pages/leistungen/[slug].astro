@@ -2,10 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Subpage from '../../layouts/Subpage.astro';
 import { scenes, serviceLevels } from '../../lib/scenes';
-import { Axe, Trees, MessageSquare, Crosshair } from '@lucide/astro';
 import type { InferGetStaticPropsType } from 'astro';
-
-const iconMap = { MessageSquare, Axe, Crosshair, Trees } as const;
 
 export async function getStaticPaths() {
   const leistungen = await getCollection('leistungen');
@@ -19,48 +16,10 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { leistung } = Astro.props;
 const { Content } = await render(leistung);
-const Icon = iconMap[leistung.data.icon];
 const scene = serviceLevels.find((level) => level.id === leistung.id)?.scene ?? scenes.wurzeln;
 ---
 
-<Subpage title={leistung.data.title} scene={scene} back={{ href: '/#leistungen', label: 'Zurück zur Übersicht' }}>
-  <article>
-    <div class="leistung-header">
-      <Icon width={40} height={40} aria-hidden="true" />
-      <h1>{leistung.data.title}</h1>
-    </div>
-    <Content />
-    <a href="/#contact" class="cta-link">Jetzt anfragen</a>
-  </article>
+<Subpage title={leistung.data.title} scene={scene} back={{ href: '/#leistungen', label: 'Übersicht' }} inquiry>
+  <h1>{leistung.data.title}</h1>
+  <Content />
 </Subpage>
-
-<style>
-  .leistung-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-    color: var(--green-color);
-  }
-
-  .leistung-header h1 {
-    min-width: 0;
-    margin: 0;
-    color: #111;
-    font-size: clamp(1.6rem, 6vw, 3rem);
-  }
-
-  .leistung-header :global(svg) {
-    flex-shrink: 0;
-  }
-
-  .cta-link {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 0.7rem 1.5rem;
-    border: 2px solid var(--green-color);
-    border-radius: 99px;
-    color: var(--green-color);
-    font-weight: 600;
-  }
-</style>

@@ -4,10 +4,12 @@ import type { Scene } from '../lib/scenes';
 
 interface Props {
   scenes: Scene[];
+  /** Subpages: one photo, darkened as a whole so that text can stand directly on it. */
+  dimmed?: boolean;
 }
-const { scenes } = Astro.props;
+const { scenes, dimmed } = Astro.props;
 ---
-<div class="stage" aria-hidden="true">
+<div class:list={['stage', { dimmed }]} aria-hidden="true">
   {scenes.map((scene, i) => (
     <div class="layer" data-photo={scene.key} data-colour={scene.colour}>
       <Image
@@ -78,5 +80,25 @@ const { scenes } = Astro.props;
       color-mix(in srgb, var(--tint) 28%, transparent) calc(var(--over) + 4.5rem),
       transparent
     );
+  }
+
+  .dimmed .layer::after {
+    content: none;
+  }
+
+  .dimmed::after {
+    height: auto;
+    bottom: 0;
+    background: linear-gradient(var(--tint) var(--over), rgb(14 18 13 / 0.45) calc(var(--over) + 9rem), rgb(14 18 13 / 0.84) calc(var(--over) + 22rem));
+  }
+
+  /* --reading rises with the first 240px of scrolling (scripts/subpage.ts). */
+  .dimmed::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: rgb(14 18 13 / 0.65);
+    opacity: var(--reading, 0);
   }
 </style>
